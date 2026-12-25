@@ -24,6 +24,9 @@ on:
         description: Build the Bluetooth userland (bluetoothd from the OS image) into the addon
         type: boolean
         default: true
+      bluetooth_run:
+        description: "Reuse the gts8pwifi-macos-bluetooth artifact from this earlier run id and skip the bluetooth job (so a retried runtime job does not rebuild bluetooth)"
+        default: ""
       runner:
         description: "macOS runner label (needs Xcode 26.6 / macOS 27 SDK: macos-26)"
         default: "macos-26"
@@ -41,7 +44,8 @@ env:
 
 jobs:
   bluetooth:
-    if: inputs.bluetooth
+    # Skipped when the caller hands us the artifact of an earlier successful bluetooth job (bluetooth_run).
+    if: inputs.bluetooth && inputs.bluetooth_run == ''
     runs-on: ${{ inputs.runner }}
     timeout-minutes: 180
     env:
@@ -206,14 +210,16 @@ jobs:
           xcrun --sdk macosx --show-sdk-path
 
       - name: Download the Bluetooth userland
-        if: inputs.bluetooth
+        if: inputs.bluetooth || inputs.bluetooth_run != ''
         uses: actions/download-artifact@v4
         with:
           name: gts8pwifi-macos-bluetooth
+          run-id: ${{ inputs.bluetooth_run || github.run_id }}
+          github-token: ${{ github.token }}
           path: ${{ runner.temp }}/bt-enc
 
       - name: Decrypt the Bluetooth userland
-        if: inputs.bluetooth
+        if: inputs.bluetooth || inputs.bluetooth_run != ''
         env:
           ARTIFACT_KEY: ${{ secrets.ARTIFACT_KEY }}
         run: |
