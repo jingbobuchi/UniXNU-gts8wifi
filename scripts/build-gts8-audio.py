@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Galaxy Tab S8 built-in speakers, step 1 (gts8-aud=<bits>) for the macOS 27.3 kernel: build/gts8-audio/libGts8Audio.a, which the
-kernel link force-loads (configs/gts8wifi_macos_defconfig).
+kernel link force-loads (configs/gts8pwifi_macos_defconfig).
 
   package/Gts8Audio.cpp       the four CS35L45 amplifiers' IDs over QUP0 SE4 I2C, the ADSP state from SMEM, an opt-in LPASS read
   package/QcomSmem.c/.h       SMEM partitions and items, from UniXNU-sheng

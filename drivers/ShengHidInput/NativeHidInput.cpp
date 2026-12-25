@@ -60,7 +60,7 @@ static const unsigned char touchDescriptor[]={
     0x09,0x54,0x75,0x08,0x95,0x01,0x15,0x00,0x26,0xff,0x00,0x81,0x02,0xc0
 };
 #define TOUCH_FINGERS 10
-// gts8wifi (touch-pointer=1, with touch-hid=1): macOS's desktop takes no touch screen, so the contacts drive an absolute pointer, and the
+// gts8pwifi (touch-pointer=1, with touch-hid=1): macOS's desktop takes no touch screen, so the contacts drive an absolute pointer, and the
 // device describes nothing else (a digitizer collection made the macOS event driver log "createEventForDigitizerCollection generates
 // null event" for every pointer report). Report 4, Generic Desktop/Mouse: buttons 1-3, X and Y absolute in 0..32767 (the digitizer's
 // range). Report 5, a second Mouse collection that only scrolls: Wheel and AC Pan, relative, so a scroll carries no position.
@@ -336,7 +336,7 @@ class NativeHidInput : public IOHIDDevice {
     // The digitizer is a separate service from the keyboard: backboardd matches digitizers by primary usage page/usage
     // (Digitizer/Touch Screen) and the Built-In flag, which a combined keyboard-first descriptor would not provide.
     bool touchOnly=false;
-    // gts8wifi macOS (Gts8Keys.cpp): a second device with only the keyboard and consumer collections, for the hardware buttons,
+    // gts8pwifi macOS (Gts8Keys.cpp): a second device with only the keyboard and consumer collections, for the hardware buttons,
     // because the touch-pointer device describes nothing but its mice. It registers the buttons sink; the pointer device does not.
     bool buttonsOnly=false,buttonsSink=false;
     bool eventDriverFound=false;

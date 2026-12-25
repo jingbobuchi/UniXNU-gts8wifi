@@ -6,7 +6,7 @@ diff --git a/iokit/Kernel/IOPlatformExpert.cpp b/iokit/Kernel/IOPlatformExpert.c
  //*********************************************************************************
  
 +/*
-+ * gts8wifi (UniXNU): the USB family joins its objects to the power tree through IOService::joinPMtree, which comes here.
++ * gts8pwifi (UniXNU): the USB family joins its objects to the power tree through IOService::joinPMtree, which comes here.
 + * Apple's ARM platform expert places a device under its provider; this vanilla one put every USB port, device and hub
 + * driver under the root domain, so a device's power desire never reached its port: the port idled to Suspended/Sleep
 + * as soon as its enumeration floor ended and suspended the new device (SET_FEATURE PORT_SUSPEND on a hub port, U3 on

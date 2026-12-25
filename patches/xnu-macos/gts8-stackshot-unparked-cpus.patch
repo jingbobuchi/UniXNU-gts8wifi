@@ -6,7 +6,7 @@ diff --git a/osfmk/arm/model_dep.c b/osfmk/arm/model_dep.c
  MACHINE_TIMEOUT_ALWAYS_ENABLED(debug_ack_timeout, "debug-ack", 240000, MACHINE_TIMEOUT_UNIT_TIMEBASE);
  
 +/*
-+ * gts8wifi (UniXNU): a core leaves SIGPdisabled only when it takes its first IPI (cpu_signal_handler), and the CPU
++ * gts8pwifi (UniXNU): a core leaves SIGPdisabled only when it takes its first IPI (cpu_signal_handler), and the CPU
 + * driver provokes that with a start-up self-IPI. On this board (Gunyah) the self-IPI resets the device, so ArmCpu
 + * sends none: every core keeps SIGPdisabled and cpu_signal() refuses every target. DebuggerXCallEnter then counts no
 + * core to wait for and returns at once, and a stackshot runs in the debugger context (not_in_kdp = 0, pmap locks
@@ -47,7 +47,7 @@ diff --git a/osfmk/arm/model_dep.c b/osfmk/arm/model_dep.c
  		return KERN_SUCCESS;
  	}
  
-+	/* gts8wifi: no stackshot, whether or not the cores can be parked (see gts8_debugger_unsignallable_cpu). */
++	/* gts8pwifi: no stackshot, whether or not the cores can be parked (see gts8_debugger_unsignallable_cpu). */
 +	if (is_stackshot && !proceed_on_sync_failure && !gts8_stackshot_unparked) {
 +		int unsignallable = gts8_debugger_unsignallable_cpu(cpu_data_ptr);
 +		{

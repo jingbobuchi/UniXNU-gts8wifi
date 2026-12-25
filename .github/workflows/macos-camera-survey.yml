@@ -12,7 +12,7 @@ permissions:
 env:
   HOMEBREW_NO_AUTO_UPDATE: 1
   HOMEBREW_NO_INSTALL_CLEANUP: 1
-  # The Data volume UUID the macOS kernel is built for (configs/gts8wifi_macos_defconfig).
+  # The Data volume UUID the macOS kernel is built for (configs/gts8pwifi_macos_defconfig).
   DATA_VOLUME_UUID: 0EFFA492-888C-46B3-948D-B32709E450DE
   DATA_GIB: "84"
 
@@ -61,7 +61,7 @@ jobs:
         working-directory: UniXNU
         run: |
           set -euo pipefail
-          ./unixnu defconfig gts8wifi_macos_defconfig -D ../device --os macos-27
+          ./unixnu defconfig gts8pwifi_macos_defconfig -D ../device --os macos-27
           ./unixnu fetch -D ../device --os macos-27
 
       - name: Survey
@@ -90,6 +90,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: gts8wifi-macos-camera-survey
+          name: gts8pwifi-macos-camera-survey
           path: ${{ runner.temp }}/out/
           retention-days: 3

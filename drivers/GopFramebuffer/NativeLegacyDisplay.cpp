@@ -38,7 +38,7 @@ extern "C" void native_legacy_swap_stage(unsigned);
 extern "C" void native_legacy_client_enter(task_t,uint32_t);
 extern "C" void native_legacy_client_observed(IOReturn,IOUserClient *);
 extern "C" void native_legacy_pm_observed(unsigned,IOReturn,unsigned long);
-// gts8wifi (package/Gts8Backlight.cpp): the panel backlight follows the display's power state (0 off, 1 on).
+// gts8pwifi (package/Gts8Backlight.cpp): the panel backlight follows the display's power state (0 off, 1 on).
 extern "C" void gts8_backlight_display_power(unsigned long) __attribute__((weak_import));
 #if defined(NATIVE_LEGACY_MACOS) && NATIVE_LEGACY_MACOS
 extern "C" void vc_progress_set(boolean_t enable,uint32_t vc_delay);   // osfmk/console/video_console.h
@@ -440,7 +440,7 @@ static bool convertXrRows(volatile void *dst,uint64_t dstLength,uint64_t dstStri
     }
     return true;
 }
-// gts8wifi: a fixed rotation between the display the OS sees and the GOP panel (boot-arg gts8-rotate). 0: none. 1: the panel turned a
+// gts8pwifi: a fixed rotation between the display the OS sees and the GOP panel (boot-arg gts8-rotate). 0: none. 1: the panel turned a
 // quarter counterclockwise under the image, so the panel's top edge is on the viewer's left: frame (x, y) of a W x H frame lands on
 // panel column H-1-y of panel row x (panel W' = H, H' = W). 3: the other way, panel's top edge on the right: frame (x, y) lands on panel
 // column y of panel row W-1-x. The OS is given the rotated size (DisplayAttributes, dimensions, default surface); the copy turns it.
@@ -1374,7 +1374,7 @@ class NativeLegacyDisplay : public IOMobileFramebufferLegacy {
         native_legacy_direct[8]=native_legacy_direct[8]+1;
     }
     bool vsyncWanted() const {
-        // gts8wifi macOS: vsync-always=1 keeps the tick running without a registered vsync client. The macOS window server
+        // gts8pwifi macOS: vsync-always=1 keeps the tick running without a registered vsync client. The macOS window server
         // registers none, and the tick is what latches and retires its swaps (without it six swaps went out and none retired).
         static int always=-1;
         if(always<0){unsigned v=0;always=PE_parse_boot_argn("vsync-always",&v,sizeof(v)) && v==1;}

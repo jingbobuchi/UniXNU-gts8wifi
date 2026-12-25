@@ -1,6 +1,6 @@
 # macOS on the Galaxy Tab S8 (SM-X700)
 
-An experimental port of **macOS 27.3 (26C5035r)** to the **Samsung Galaxy Tab S8 Wi-Fi** (`gts8wifi`, Snapdragon 8 Gen 1 /
+An experimental port of **macOS 27.3 (26C5035r)** to the **Samsung Galaxy Tab S8 Wi-Fi** (`gts8pwifi`, Snapdragon 8 Gen 1 /
 SM8450), built with [UniXNU](https://github.com/UniXNU). macOS runs directly on the tablet, not in an emulator or a virtual
 machine app: the desktop, Finder, Safari and System Settings work, with touch, Wi-Fi, Bluetooth and USB devices.
 

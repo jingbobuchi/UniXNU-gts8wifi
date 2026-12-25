@@ -14,22 +14,22 @@
 #
 ################################################################################
 [Defines]
-  PLATFORM_NAME                  = gts8wifi
+  PLATFORM_NAME                  = gts8pwifi
   PLATFORM_GUID                  = 4B1D6C2E-8E77-4C2A-9B6A-2D7D3E1A5C10
   PLATFORM_VERSION               = 0.1
   DSC_SPECIFICATION              = 0x00010005
-  OUTPUT_DIRECTORY               = Build/gts8wifiPkg
+  OUTPUT_DIRECTORY               = Build/gts8pwifiPkg
   SUPPORTED_ARCHITECTURES        = AARCH64
   BUILD_TARGETS                  = RELEASE|DEBUG
   SKUID_IDENTIFIER               = DEFAULT
-  FLASH_DEFINITION               = gts8wifiPkg/gts8wifi.fdf
+  FLASH_DEFINITION               = gts8pwifiPkg/gts8pwifi.fdf
   USE_CUSTOM_DISPLAY_DRIVER      = 0
 
   #
   # 0 = Mu drivers only. ABL's scan-out keeps the panel alive, so the boot
   #     manager and the UniXNU menu are visible without vendor drivers.
-  # 1 = load the stock vendor hardware drivers from Binaries/gts8wifi.
-  #     Not wired yet: gts8wifi's stock UEFI modules must be imported first.
+  # 1 = load the stock vendor hardware drivers from Binaries/gts8pwifi.
+  #     Not wired yet: gts8pwifi's stock UEFI modules must be imported first.
   #
   GTS8_VENDOR_HW                = 0
 
@@ -60,21 +60,20 @@
   # SMBIOS
   #
   gSiliciumPkgTokenSpaceGuid.PcdSmbiosSystemManufacturer|"Samsung"
-  gSiliciumPkgTokenSpaceGuid.PcdSmbiosSystemModel|"Galaxy Tab S8"
-  gSiliciumPkgTokenSpaceGuid.PcdSmbiosSystemRetailModel|"gts8wifi"
-  gSiliciumPkgTokenSpaceGuid.PcdSmbiosSystemRetailSku|"SM-X700"
-  gSiliciumPkgTokenSpaceGuid.PcdSmbiosSystemBoardModel|"Galaxy Tab S8"
+  gSiliciumPkgTokenSpaceGuid.PcdSmbiosSystemModel|"Galaxy Tab S8+"
+  gSiliciumPkgTokenSpaceGuid.PcdSmbiosSystemRetailModel|"gts8pwifi"
+  gSiliciumPkgTokenSpaceGuid.PcdSmbiosSystemRetailSku|"SM-X800"
+  gSiliciumPkgTokenSpaceGuid.PcdSmbiosSystemBoardModel|"Galaxy Tab S8+"
 
   #
   # Simple Frame Buffer
   #
-  # gts8wifi panel: 1080x2400, from
-  # LineageOS android_kernel_xiaomi_sm8450-devicetrees
-  # qcom/display/display/dsi-panel-l3-42-02-0a-dsc-cmd.dtsi.
-  # ABL leaves this framebuffer scanning out; SimpleFbDxe publishes a GOP on it.
+  # X800 panel: S6TUUM1 AMSA24VU01, 2800x1752 landscape = 1752x2800 portrait raster (same ABL
+  # scan-out orientation as the X700 port).  ABL leaves this framebuffer scanning out;
+  # SimpleFbDxe publishes a GOP on it.
   #
-  gSiliciumPkgTokenSpaceGuid.PcdFrameBufferWidth|1600
-  gSiliciumPkgTokenSpaceGuid.PcdFrameBufferHeight|2560
+  gSiliciumPkgTokenSpaceGuid.PcdFrameBufferWidth|1752
+  gSiliciumPkgTokenSpaceGuid.PcdFrameBufferHeight|2800
   gSiliciumPkgTokenSpaceGuid.PcdFrameBufferColorDepth|32
   gSiliciumPkgTokenSpaceGuid.PcdFrameBufferFontScale|3
   # 0.25 s per console line so a phone video captures driver errors, and
@@ -94,12 +93,12 @@
   #
   # Memory Libraries
   #
-  MemoryMapLib|gts8wifiPkg/Library/MemoryMapLib/MemoryMapLib.inf
+  MemoryMapLib|gts8pwifiPkg/Library/MemoryMapLib/MemoryMapLib.inf
 
   #
   # QCOM Libraries
   #
-  ConfigurationMapLib|gts8wifiPkg/Library/ConfigurationMapLib/ConfigurationMapLib.inf
+  ConfigurationMapLib|gts8pwifiPkg/Library/ConfigurationMapLib/ConfigurationMapLib.inf
 
 [Components]
   #

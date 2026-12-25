@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: BSD-2-Clause-Patent
 // Galaxy Tab S8 (SM-X700, waipio) audio DSP: boot and GLINK (gts8-aud bit 16, off by default). Ported from UniXNU-sheng's AdspProbe.cpp
-// (SM8550, where the same sequence plays the speakers), with the SM8450 values of the vendor DT (gts8wifi-rev8):
+// (SM8550, where the same sequence plays the speakers), with the SM8450 values of the vendor DT (gts8pwifi-rev8):
 //   remoteproc-adsp (qcom,waipio-adsp-pas): PAS id 1, one image (no separate DSP devicetree image on waipio), carve-out adsp_region
 //     0x84500000 + 0x3b00000 (the image is relocatable and spans exactly that), proxy rails cx = lcx.lvl and mx = lmx.lvl at level 384,
 //     AOSS load_state "adsp";

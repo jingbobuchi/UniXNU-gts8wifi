@@ -1,0 +1,45 @@
+// SPDX-License-Identifier: BSD-3-Clause
+// Samsung Galaxy Tab S8+ Wi-Fi (SM-X800, gts8pwifi), Qualcomm SM8450 (waipio) v2, board id 04.
+// Sources: live ABL FDT from the tablet (/sys/firmware/fdt, X800ZCU2BVK5, outputs/x800-root-dumps/fdt.dts)
+// and the stock vendor_boot DTB + dtbo (dts/dtbo_0.dts).
+//   - memory: 5 banks as filled by ABL (see below)
+//   - /reserved-memory/splash_region: 0xb8000000 + 0x2b00000 (no no-map in the live FDT)
+//   - panel: S6TUUM1 AMSA24VU01, 2800x1752 landscape (1752x2800 portrait raster)
+/dts-v1/;
+/include/ "sm8450.dtsi"
+
+/ {
+    model = "Samsung Galaxy Tab S8+ Wi-Fi (SM-X800)";
+    compatible = "samsung,gts8pwifi", "qcom,sm8450";
+
+    // Memory banks as filled into /memory by ABL on the X800 (live FDT, 2026-12-25).
+    // DarwinBoot owns the contiguous window selected by [payload.adt] owned_memory_size
+    // from the UEFI memory map; the high bank 0x840000000 is where that window lives.
+    memory@80000000 {
+        device_type = "memory";
+        reg = <0 0x80000000 0 0x6a000000>,
+              <0 0xf1400000 0 0xec00000>,
+              <0x8 0 0 0x3ab00000>,
+              <0x8 0x40000000 1 0x40000000>,
+              <0x8 0x3b100000 0 0x1e00000>;
+    };
+
+    reserved-memory {
+        #address-cells = <2>;
+        #size-cells = <2>;
+        ranges;
+        // ABL continuous-splash framebuffer (X800 live FDT: 0xb8000000 + 0x2b00000, not no-map there).
+        splash_region: framebuffer@b8000000 {
+            label = "cont_splash_region";
+            reg = <0 0xb8000000 0 0x2b00000>;
+        };
+    };
+};
+
+// cpu0-3 Cortex-A510 (E); cpu4-6 Cortex-A710 and cpu7 Cortex-X2 (P); MPIDR Affinity1 0x000-0x700.
+// No unixnu,cluster-type: the xnu-10063 BCM2837 config has MAX_CPU_CLUSTERS 1 and no HAS_CLUSTER, so a P core
+// becomes cluster 1 and the DEVELOPMENT assert in ml_parse_cpu_topology panics before the console (stage 0 hang).
+
+// No storage, GPU or input component is selected for stage 0, so the nodes
+// stay disabled. Enabling them without a matching driver only publishes
+// resources no kext will claim.

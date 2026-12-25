@@ -4,7 +4,7 @@
  static const uint32_t kSgiPpiEnable = 1U | (1U << 27);
  
  static const uint32_t kIpiSpiBase = 1008;   // INTIDs 1008..1015 stand for 'IPI to logical core 0..7'
-+// gts8wifi (armcpu_board_ipi_enable): the SPIs of eight serial engines that the board's devicetree has and disables (INTID = SPI + 32). Under Gunyah a
++// gts8pwifi (armcpu_board_ipi_enable): the SPIs of eight serial engines that the board's devicetree has and disables (INTID = SPI + 32). Under Gunyah a
 +// software-pended SPI of a device that belongs to this VM arrives on the core GICD_IROUTER names (v157a: SPI 354, 20 of 20 on each of
 +// cores 0..6); the board reset with INTIDs no device has (1008 up).
 +static bool gBoardIpi = false;
@@ -70,7 +70,7 @@
    core.cancelled = core.cancelled + 1;
  }
  
-+// gts8wifi: turns on the IPIs of one running core, after the boot. Its line is set up and pended once; when the core takes that, XNU clears its
++// gts8pwifi: turns on the IPIs of one running core, after the boot. Its line is set up and pended once; when the core takes that, XNU clears its
 +// SIGPdisabled and signals it from then on. The other cores stay as they are. With all of them on from the start the board stopped at the root
 +// mount (v160a, v162a), before there was a log.
 +extern "C" int armcpu_board_ipi_enable (uint32_t core)

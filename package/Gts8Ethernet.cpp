@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: BSD-2-Clause-Patent
-// macOS (gts8wifi): the board's network interface en0, an IOEthernetController of the original IONetworkingFamily (SDK headers;
+// macOS (gts8pwifi): the board's network interface en0, an IOEthernetController of the original IONetworkingFamily (SDK headers;
 // scripts/build-gop-legacy-display-27.py checks its vtable against the collection's, net-ether-<build>.json). UniXNU-sheng's
 // package/ShengEthernet.cpp without the Wi-Fi module: a plain Ethernet controller whose link is reported up while the interface
 // is enabled. With an Android phone in USB tethering (Remote NDIS, for which macOS has no driver) behind the USB host, en0's frames go

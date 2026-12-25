@@ -40,7 +40,7 @@ command += ['-DXNU_BOOT_PROGRESS=1', '-mgeneral-regs-only', '-Wall', '-Wextra',
             '-I', str(font)]
 subprocess.run(command, cwd=record['directory'], check=True, timeout=120)
 (OUT / 'compile-command.json').write_text(json.dumps(command, indent=2) + '\n')
-# gts8wifi: the launch policy load_init_program calls under XNU_BOOT_PROGRESS with the Data mount
+# gts8pwifi: the launch policy load_init_program calls under XNU_BOOT_PROGRESS with the Data mount
 # (sheng_boot_watchdog_policy: disable-watchdogd, lite, disable-jobs, data-reset), compiled with the same flags.
 policy_source = ROOT / 'kits/sheng/BootWatchdogPolicy.c'
 policy_obj = OUT / 'BootWatchdogPolicy.o'

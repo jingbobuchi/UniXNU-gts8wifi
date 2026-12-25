@@ -4,7 +4,7 @@
 #include "NativeAdrenoUserClient.h"
 #include "NativeAdrenoSubmitDiagnostic.h"
 #include <kern/task.h>
-/* gts8wifi (iPadOS 17, xnu-10002): no task GPU role (task_get_gpu_role / PRIO_DARWIN_GPU_* came with later kernels), so every
+/* gts8pwifi (iPadOS 17, xnu-10002): no task GPU role (task_get_gpu_role / PRIO_DARWIN_GPU_* came with later kernels), so every
  * task counts as foreground. */
 static inline int32_t gts8_gpu_role(task_t) {return 0;}
 extern "C" volatile uint32_t native_adreno_trace_stage;

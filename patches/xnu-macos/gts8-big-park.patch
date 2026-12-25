@@ -6,7 +6,7 @@ diff --git a/osfmk/arm64/cpu.c b/osfmk/arm64/cpu.c
  }
  
 +/*
-+ * gts8wifi (UniXNU, SM8450): the big cores start parked. Their frequency cannot be capped from this VM (reading EPSS domain 1
++ * gts8pwifi (UniXNU, SM8450): the big cores start parked. Their frequency cannot be capped from this VM (reading EPSS domain 1
 + * stalls the core, v134b), so the board's thermal governor (LegacyDisplayProbe27.cpp, gts8-therm:) lets the scheduler use them
 + * only while the board is cool, through the perf-controller interface (sched_perfcontrol_update_recommended_cores_reason, as
 + * CLPC does on Apple hardware). Before cpu_start powers a core with MPIDR Affinity1 4-7 (cpu@400-700: Cortex-A710 x3, X2), it is
@@ -48,7 +48,7 @@ diff --git a/osfmk/kern/sched_prim.c b/osfmk/kern/sched_prim.c
   * No scheduler locks are held, interrupts are disabled
   */
 +/*
-+ * gts8wifi (UniXNU): the board's thermal governor parks the big cores through the recommended-cores interface while the
++ * gts8pwifi (UniXNU): the board's thermal governor parks the big cores through the recommended-cores interface while the
 + * board is hot. The failsafe below would light them all up again whenever a realtime thread starves the maintenance thread,
 + * and before sched_cpu_init_completed (never called on this board: armcpu-edge=0) its "all managed cores" is an empty set,
 + * which would leave only the boot core. gts8failsafe=1 restores it.

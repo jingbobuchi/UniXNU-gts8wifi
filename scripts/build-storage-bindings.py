@@ -39,7 +39,7 @@ parser.add_argument('--directory', type=Path, default=ROOT / 'build/sheng-ufs')
 # strict: for the component the file was derived from, an unused entry means the file is stale.
 parser.add_argument('--subset', action='store_true',
                     help='bind only the symbols this object imports; unused recorded entries are allowed')
-# gts8wifi: the Linux ld64-956 does not resolve an undefined reference from a weak absolute definition, so the one
+# gts8pwifi: the Linux ld64-956 does not resolve an undefined reference from a weak absolute definition, so the one
 # archive that must carry the bindings (ShengUfs) keeps them strong even in subset mode; the others stay weak.
 parser.add_argument('--strong', action='store_true', help='strong (.globl) definitions even with --subset')
 args = parser.parse_args()

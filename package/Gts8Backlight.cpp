@@ -2,7 +2,7 @@
 // Galaxy Tab S8 (SM-X700) panel brightness on macOS: DCS 0x51 to the NT36523 over DSI, a default level at boot, and an
 // AppleARMBacklight-conforming service for CoreBrightness (the slider and the brightness keys), plus sysctl kern.gts8_bright.
 //
-// How the brightness works on this tablet (vendor tree gts8wifi-rev8.dts, the stock XBL DisplayDxe):
+// How the brightness works on this tablet (vendor tree gts8pwifi-rev8.dts, the stock XBL DisplayDxe):
 //   * The panel node GTS8_NT36523_TL109BVMS2 (and its second source PPA957DB1) declares qcom,mdss-dsi-bl-pmic-control-type
 //     "bl_ctrl_dcs", bl-min-level 4, bl-max-level 0x100, samsung,brightness_tx_cmds = [39 01 00 00 00 00 03 51 00 00]: a DCS long
 //     write of 0x51 with two bytes. samsung,panel-backlight-tft-gpio1 is TLMM GPIO 123, only the backlight's enable line.

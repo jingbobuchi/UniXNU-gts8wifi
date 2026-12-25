@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: BSD-2-Clause-Patent
 // Bounded offline original lifecycle instrument; no desktop claim.
-// gts8wifi macOS 27.3 (26C5035r): UniXNU-sheng's package/LegacyDisplayProbe.cpp (the macOS/iPadOS 27 board half of the GOP Legacy
+// gts8pwifi macOS 27.3 (26C5035r): UniXNU-sheng's package/LegacyDisplayProbe.cpp (the macOS/iPadOS 27 board half of the GOP Legacy
 // display) with the sheng board drivers removed. The display is the UEFI GOP framebuffer (1600 x 2560 portrait), CPU copies only;
 // built by scripts/build-gop-legacy-display-27.py. The iPadOS 17 build keeps package/LegacyDisplayProbe.cpp.
 #include <IOKit/IOPlatformExpert.h>
@@ -525,7 +525,7 @@ void native_legacy_display_probe(void) {
     native_legacy_display_checkpoint();
 }
 
-// gts8wifi bring-up log (log=1): every 2 s the kernel message buffer (msgbuf=<bytes>, up to 1 MiB) goes to the 32 MiB diagnostic
+// gts8pwifi bring-up log (log=1): every 2 s the kernel message buffer (msgbuf=<bytes>, up to 1 MiB) goes to the 32 MiB diagnostic
 // window at the end of userdata (ShengUfs native_ufs_log_*), block 0 a header ("GTS8LOG1", sequence, size, write index), then
 // the ring from block 1. Read back from TWRP: the last 32 MiB of userdata.
 extern "C" {
@@ -1604,7 +1604,7 @@ extern "C" struct vnode *rootvnode;
 extern "C" volatile uint32_t gts8_gpu_wait_root_ms;
 volatile uint32_t gts8_gpu_wait_root_ms;
 static void gts8GpuThread(void *, wait_result_t) {
-    // gts8wifi macOS v28: started here in bsd_autoconf, the GPU bring-up overlapped the root media's publication and the root wait
+    // gts8pwifi macOS v28: started here in bsd_autoconf, the GPU bring-up overlapped the root media's publication and the root wait
     // timed out (Waiting on IOMedia ...). Start it once the root is mounted (at most 120 s), then 2 s later.
     for (unsigned i = 0; i < 1200 && !rootvnode; ++i) { IOSleep(100); gts8_gpu_wait_root_ms = (i + 1) * 100; }
     IOSleep(2000);
@@ -1674,9 +1674,9 @@ void native_legacy_display_late_probe(void) {
     if (gts8_camera_preload) gts8_camera_preload();
     if (gts8_audio_start) gts8_audio_start();
     {thread_t thread = THREAD_NULL; if (kernel_thread_start(gts8InputThread, nullptr, &thread) == KERN_SUCCESS) thread_deallocate(thread);}
-    // gts8wifi: no board drivers start here. The key store (native_keystore_probe) is published by BootWatchdogPolicy.c on macOS;
+    // gts8pwifi: no board drivers start here. The key store (native_keystore_probe) is published by BootWatchdogPolicy.c on macOS;
     // buttons, CPU frequency, Wi-Fi and audio are not built for macOS yet; Bluetooth is at M0 (bluetooth=1), USB host with gts8-usb=1.
-    // gts8wifi: gts8-late-graphics=1 loads IOMobileGraphicsFamily and registers the display here, after the root media are published,
+    // gts8pwifi: gts8-late-graphics=1 loads IOMobileGraphicsFamily and registers the display here, after the root media are published,
     // instead of in bsd_init (offline-mobile-graphics-load=1): loaded that early, the family's start-up left the UFS media unmatched
     // (IOMedia busy, the root wait timed out at stage=media publication, display stage 3).
     {
@@ -1752,14 +1752,14 @@ void native_legacy_display_late_probe(void) {
                     if(started && phase==4) {
                         activeLegacyDisplay=display;activeGOPNub=nub;native_legacy_stage=10;
                         {
-                            // gts8wifi macOS: no touch or keyboard yet, so the system sees no input and the window server darkens the
+                            // gts8pwifi macOS: no touch or keyboard yet, so the system sees no input and the window server darkens the
                             // display (a blank swap) soon after the desktop shows. gts8-display-awake=1 holds a driver assertion that
                             // prevents display sleep, as caffeinate -d does.
                             unsigned awake=0;
                             if(PE_parse_boot_argn("gts8-display-awake",&awake,sizeof(awake)) && awake==1) {
                                 IOPMrootDomain *root=IOService::getPMRootDomain();
                                 IOPMDriverAssertionID id=root?root->createPMAssertion(kIOPMDriverAssertionPreventDisplaySleepBit,
-                                    kIOPMDriverAssertionLevelOn,display,"gts8wifi: no input devices yet"):0;
+                                    kIOPMDriverAssertionLevelOn,display,"gts8pwifi: no input devices yet"):0;
                                 printf("gts8-fb: display sleep assertion %llu\n",(unsigned long long)id);
                             }
                         }

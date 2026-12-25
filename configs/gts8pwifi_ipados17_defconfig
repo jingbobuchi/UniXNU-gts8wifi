@@ -1,4 +1,4 @@
-# Galaxy Tab S8 Wi-Fi (SM-X700), iPadOS 17.7.11 stage 0: the kernel, CPU and AES only, no storage, display or GPU
+# Galaxy Tab S8+ Wi-Fi (SM-X800), iPadOS 17.7.11 stage 0: the kernel, CPU and AES only, no storage, display or GPU
 # driver yet (the UEFI GOP framebuffer is the only screen). Built on Linux with the UniXNU toolchain.
 CONFIG_XNU_SOURCE_CORECRYPTO14=y
 CONFIG_XNU_SOURCE_PTHREAD=y

@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: BSD-2-Clause-Patent */
-/* gts8wifi: sheng's ShengGmu.c (UniXNU-sm8550-common a9f45dc, kits/Sm8550Platform) for the A730: inputs from Gts8GmuSource.h; the
+/* gts8pwifi: sheng's ShengGmu.c (UniXNU-sm8550-common a9f45dc, kits/Sm8550Platform) for the A730: inputs from Gts8GmuSource.h; the
  * firmware block count is not pinned to the gen70200 image's 15. */
 #include "Gts8Gmu.h"
 #include "AdrenoFirmware.h"
@@ -45,7 +45,7 @@ static ShengGmuStatus poll(ShengGmuDevice *d,uint32_t reg,uint32_t mask,
     last=start;
     for(unsigned i=0;i<budget;++i) {
         if(d->services.now_us(d->services.cookie,&now) || now<last)return ShengGmuClockError;
-        /* gts8wifi: 100 ms, and a last read before giving up: with smp=1 this thread can be held off the CPU for more than the
+        /* gts8pwifi: 100 ms, and a last read before giving up: with smp=1 this thread can be held off the CPU for more than the
          * 10 ms the budget allowed while the secondary cores come up, and the GMU had answered meanwhile (v121-v124). */
         if(now-start>=100000) {
             if(!core_read(d,reg,observed,r) && (*observed&mask)==expected && !d->io.barrier(d->io.cookie))return ShengGmuSuccess;
@@ -96,7 +96,7 @@ static ShengGmuStatus validate(ShengGmuDevice *d,const ShengGmuConfig *c,ShengGm
     for(unsigned i=0;i<32;++i)if(r->complete_sha256[i]!=sheng_gmu_firmware_sha256[i])return ShengGmuFirmware;
     r->complete_hash_verified=1;return ShengGmuSuccess;
 }
-/* gts8wifi bring-up: stop before a phase (gts8-gpu-stop 4 = before the RSC/PDC setup, 5 = before the firmware copy,
+/* gts8pwifi bring-up: stop before a phase (gts8-gpu-stop 4 = before the RSC/PDC setup, 5 = before the firmware copy,
  * 6 = before the CM3 release). The function returns ShengGmuBusy with r->phase at the stop. */
 unsigned gts8_gmu_stop;
 uint32_t gts8_gmu_rsc[5];
@@ -128,7 +128,7 @@ ShengGmuStatus ShengGmuLoadAndStartHfi(ShengGmuDevice *d,const ShengGmuConfig *c
         if(write32(d,w->window,w->byte_offset,w->value,r)) {status=ShengGmuIoError;goto failed;}
     }
     if(d->io.barrier(d->io.cookie)) {status=ShengGmuIoError;goto failed;}
-    /* gts8wifi: a6xx_gmu_rpmh_init ends with a6xx_rpmh_stop and a6xx_gmu_fw_start begins with a6xx_rpmh_start (Linux v6.12):
+    /* gts8pwifi: a6xx_gmu_rpmh_init ends with a6xx_rpmh_stop and a6xx_gmu_fw_start begins with a6xx_rpmh_start (Linux v6.12):
      * RSCC_CONTROL_REQ (GMU 0x9307) 1, poll RSC_STATUS0_DRV0 bit 16, 0; then REQ bit 1, poll RSCC_CONTROL_ACK (0x9308) bit 1
      * and SEQ_BUSY_DRV0 == 0, REQ 0. sheng's port never ran them. Observations in gts8_gmu_rsc[]. */
     {
@@ -202,7 +202,7 @@ ShengGmuStatus ShengGmuLoadAndStartHfi(ShengGmuDevice *d,const ShengGmuConfig *c
         core_write(d,REG_GMU_CM3_CFG,0x4052,r) ||
         core_write(d,REG_GMU_GENERAL_10,SHENG_GMU_FW_CHIP_ID,r) ||
         core_write(d,REG_GMU_GENERAL_8,(uint32_t)c->log.iova|3,r)) {status=ShengGmuIoError;goto failed;}
-    /* gts8wifi: no GBIF_QSB_SIDE writes here. They are GPU (GX) registers and GX is off until the GMU turns it on; Linux
+    /* gts8pwifi: no GBIF_QSB_SIDE writes here. They are GPU (GX) registers and GX is off until the GMU turns it on; Linux
      * writes them in a6xx_hw_init. sheng's board reached this with GX on. */
     if(core_write(d,REG_GMU_SYS_BUS_CONFIG,1,r) || core_write(d,REG_GMU_ICACHE_CONFIG,1,r) ||
         core_write(d,REG_GMU_DCACHE_CONFIG,1,r) || core_read(d,REG_GMU_CM3_DTCM_START+0xff8,&value,r)) {status=ShengGmuIoError;goto failed;}

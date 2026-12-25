@@ -53,7 +53,7 @@ IOReturn NativeAdrenoCpInit::run(const NativeAdrenoRingIo *io,NativeAdrenoRing *
     words[6]=0x00000002;      /* operation mode */
     words[7]=(uint32_t)config->pwrup_reglist_iova;
     words[8]=(uint32_t)(config->pwrup_reglist_iova>>32);
-    /* gts8wifi (A730): no power-up list (Linux v6.12 a7xx_cp_init sends address 0 without BIT(31)). */
+    /* gts8pwifi (A730): no power-up list (Linux v6.12 a7xx_cp_init sends address 0 without BIT(31)). */
     words[9]=config->pwrup_reglist_iova?1u<<31:0;
     uint32_t value=0;
     const IOReturn status=fenced?ring->submit(words,CpInitWords,&value):ring->submitUnfenced(words,CpInitWords);

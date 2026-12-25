@@ -1,6 +1,6 @@
 name: macOS runtime
 
-# Builds the macOS 27.3 boot runtime addon for gts8wifi on a macOS runner (the macOS SDK and codesign): the Adreno Metal plugin for
+# Builds the macOS 27.3 boot runtime addon for gts8pwifi on a macOS runner (the macOS SDK and codesign): the Adreno Metal plugin for
 # macos27 (Turnip and the metal2vulkan bridge with the Tab S8's changes, scripts/gpu-patches) under GPUBundles/, UniXNU's owner
 # apfs_boot_util (shown over the system's for launchd's mount boot tasks with apfs-boot-shim=1) and the user template's .skipbuddy
 # marker. Everything is built from public sources; no GPU firmware (scripts/addon-add-firmware.py on the build host). The addon is
@@ -83,7 +83,7 @@ jobs:
         working-directory: UniXNU
         run: |
           set -euo pipefail
-          ./unixnu defconfig gts8wifi_macos_defconfig -D ../device --os macos-27
+          ./unixnu defconfig gts8pwifi_macos_defconfig -D ../device --os macos-27
           ./unixnu fetch -D ../device --os macos-27
 
       - name: Take bluetoothd from the OS image
@@ -134,7 +134,7 @@ jobs:
       - name: Upload the encrypted Bluetooth userland
         uses: actions/upload-artifact@v4
         with:
-          name: gts8wifi-macos-bluetooth
+          name: gts8pwifi-macos-bluetooth
           path: ${{ runner.temp }}/bt-upload/
           retention-days: 7
 
@@ -188,7 +188,7 @@ jobs:
         if: inputs.bluetooth
         uses: actions/download-artifact@v4
         with:
-          name: gts8wifi-macos-bluetooth
+          name: gts8pwifi-macos-bluetooth
           path: ${{ runner.temp }}/bt-enc
 
       - name: Decrypt the Bluetooth userland
@@ -260,7 +260,7 @@ jobs:
       - name: Upload the encrypted addon
         uses: actions/upload-artifact@v4
         with:
-          name: gts8wifi-macos-runtime
+          name: gts8pwifi-macos-runtime
           path: ${{ runner.temp }}/upload/
           retention-days: 7
 
@@ -269,7 +269,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: gts8wifi-macos-runtime-logs
+          name: gts8pwifi-macos-runtime-logs
           path: |
             UniXNU/.cache/*.log
             UniXNU/build/adreno-metal-bridge/*.log

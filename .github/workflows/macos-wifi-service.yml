@@ -52,6 +52,6 @@ jobs:
         run: tail -60 module/out/wpa-macos/build.log || true
       - uses: actions/upload-artifact@v4
         with:
-          name: gts8wifi-macos-wifi-service
+          name: gts8pwifi-macos-wifi-service
           path: upload/
           retention-days: 3

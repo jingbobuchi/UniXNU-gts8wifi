@@ -15,7 +15,7 @@ index 9541009..82d8b59 100644
    EFI_HANDLE  Handle;
  
 +  //
-+  // gts8wifi bring-up: the RAM ranges the bootloader filled into /memory (device_type "memory", 2+2 cells), for the
++  // gts8pwifi bring-up: the RAM ranges the bootloader filled into /memory (device_type "memory", 2+2 cells), for the
 +  // loader's hand-off screen. Up to eight (base, size) pairs.
 +  //
 +  {
@@ -42,7 +42,7 @@ index 9541009..82d8b59 100644
 +  }
 +
 +  //
-+  // gts8wifi bring-up: which MiB of the free high DRAM keep what is written. Each free MiB from 0x840000000 to
++  // gts8pwifi bring-up: which MiB of the free high DRAM keep what is written. Each free MiB from 0x840000000 to
 +  // 0x980000000 is borrowed, a pattern is written at three places and read back, and the MiB is returned. Up to
 +  // eight failing runs, as (first MiB << 16 | last MiB) counted from 0x840000000.
 +  //
@@ -154,7 +154,7 @@ index 9541009..82d8b59 100644
 +    // For the loader's hand-off screen (DarwinBoot prints it): initrd start, end and the bytes claimed here.
 +    InitrdInfo[0] = Start;
 +    InitrdInfo[1] = End;
-+    // gts8wifi bring-up: which 64 KiB chunks (aligned to physical 64 KiB) of the initrd read back as zeros. Up to
++    // gts8pwifi bring-up: which 64 KiB chunks (aligned to physical 64 KiB) of the initrd read back as zeros. Up to
 +    // eight runs, each as absolute (first chunk address >> 16) << 32 | (last chunk address >> 16).
 +    {
 +      UINT64  Chunk, First = (Start + 0xFFFF) & ~0xFFFFULL, Last = End & ~0xFFFFULL;
@@ -229,7 +229,7 @@ index 65aeedd..ab64c4d 100644
 +++ b/profiles/os/ipados-17.7.11-21H461/patches/xnu/series
 @@ -1,3 +1,3 @@
 -arch:../../../patches/xnu/zzz-boot-progress.patch
-+# (local, gts8wifi: the PMGR-free copy in the device series replaces this)
++# (local, gts8pwifi: the PMGR-free copy in the device series replaces this)
  component:XnuPrelink/patches/xnu-10063.141.1-security-init.patch
  component:XnuPrelink/patches/xnu-10063.141.1-sparse-index.patch
 diff --git a/scripts/build-xnu-4k-baseline.sh b/scripts/build-xnu-4k-baseline.sh

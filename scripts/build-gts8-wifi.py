@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Galaxy Tab S8 Wi-Fi (gts8-wifi=<n>) for the macOS 27.3 kernel: build/gts8-wifi/libGts8Wifi.a, which the kernel link force-loads
-(configs/gts8wifi_macos_defconfig).
+(configs/gts8pwifi_macos_defconfig).
 
   package/Gts8WifiProbe.cpp   SM8450 PCIe0 + QCA6490/WCN6855 bring-up: power, link, BAR0/MHI, the firmware download (kernel C++ flags)
   package/Gts8WifiPcie.h      the vendor PHY sequence and the SoC/chip register facts

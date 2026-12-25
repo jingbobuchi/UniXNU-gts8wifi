@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: BSD-2-Clause-Patent
 // Galaxy Tab S8 (SM-X700) built-in speakers for macOS 27.3, step 1: look before touching. Nothing here makes a sound.
 //
-// Hardware (vendor DT gts8wifi-rev8, i2c@990000 and the waipio sound node):
+// Hardware (vendor DT gts8pwifi-rev8, i2c@990000 and the waipio sound node):
 //   - four Cirrus Logic CS35L45 smart amplifiers on QUPv3 wrapper 0 SE4 (0x990000, Linux i2c-18, GPIO16/17 function qup4, vendor
 //     bus 1 MHz): 0x30 rear left, 0x31 front left, 0x32 rear right, 0x33 front right. One shared reset (TLMM GPIO18, active low) and
 //     one shared interrupt (GPIO19). VA/VP come from an always-on supply (dummy_vreg): the amplifiers are powered whenever the tablet is.

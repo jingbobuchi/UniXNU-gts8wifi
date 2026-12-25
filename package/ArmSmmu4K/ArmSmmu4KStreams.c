@@ -6,7 +6,7 @@ static int rd(const ArmSmmu4KIo *io,size_t at,uint32_t *v,ArmSmmu4KStreamResult 
 static int wr(const ArmSmmu4KIo *io,size_t at,uint32_t v,ArmSmmu4KStreamResult *r)
 {++r->writes;return io->write32(io->cookie,at,v);}
 static unsigned exids(uint32_t id){return (id>>8)&1;}
-/* gts8wifi: the stream-match MASK every route of this SMMU carries (SMR bits 30:16). The SM8450's GPU and GMU nodes are
+/* gts8pwifi: the stream-match MASK every route of this SMMU carries (SMR bits 30:16). The SM8450's GPU and GMU nodes are
  * iommus = <&kgsl_smmu SID 0x400>: each master also issues SID | 0x400, and an unmatched stream is a global fault that resets
  * the board. Set before the first attach; routes are written, verified and observed with it. 0 keeps the kit's behaviour. */
 uint32_t ArmSmmu4KSmrMask;

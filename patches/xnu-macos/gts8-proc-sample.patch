@@ -6,7 +6,7 @@ index c2d9356..124e762 100644
  char gts8_initproc_trace[400];
  
 +/*
-+ * gts8wifi bring-up: the user pc and lr of every thread of the processes with a given name, and the shared cache's first mapping,
++ * gts8pwifi bring-up: the user pc and lr of every thread of the processes with a given name, and the shared cache's first mapping,
 + * for the boot log (where a daemon such as WindowServer waits). Read without stopping the threads: a sample, not a snapshot.
 + */
 +#include <mach/thread_status.h>

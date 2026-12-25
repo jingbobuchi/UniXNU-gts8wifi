@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: BSD-2-Clause-Patent
 // Native sheng SM8450 (cupid) UFS bring-up. Default-off: no MMIO is touched unless
 // native-ufs-probe=1 is present. This is a register probe, not a storage driver.
-/* gts8wifi: owner-signed policies exist (scripts/make-root-policies.py), so the verified windows follow the build's
+/* gts8pwifi: owner-signed policies exist (scripts/make-root-policies.py), so the verified windows follow the build's
  * NATIVE_VERIFIED_BLOCK (set with CONFIG_XNU_VERIFIED_ROOT_PROBE). Cupid forced 0 here for its first unverified run. */
 
 #include <IOKit/IOService.h>
@@ -1514,7 +1514,7 @@ uint64_t gLogRegionFirst, gLogRegionBlocks;
 // is unused. log-reserve=<MiB>, default 1024; 0 gives all the room to Data and is only accepted with the log off. The store's place
 // depends on it, so an image keeps one value for its whole life (a different value moves the store: the old one is read as blank).
 constexpr uint32_t kDefaultReserveMiB = 1024;
-// gts8wifi: the raw firmware table (GTS8FW01, package/Gts8WifiFile.c) starts this many blocks (512 MiB) before the end of userdata, inside the
+// gts8pwifi: the raw firmware table (GTS8FW01, package/Gts8WifiFile.c) starts this many blocks (512 MiB) before the end of userdata, inside the
 // reserve. A smaller log-reserve would put the store over it, so the store is refused then, whatever the log does.
 constexpr uint64_t kFirmwareTailBlocks = 131072;
 static uint64_t reserveBlocks (void)
@@ -2022,7 +2022,7 @@ static void rootDiagnosticFailure (const char *reason)
   gRootDiagnostic.failures = native_ufs_block_failures;
   formatUfsRootDiagnostics (gRootDiagnosticText, sizeof (gRootDiagnosticText), gRootDiagnostic, reason);
   strlcat (gRootDiagnosticText, gRootMediaText, sizeof (gRootDiagnosticText));
-  // gts8wifi macOS bring-up: where the GOP legacy display got to (it starts on IOResources in bsd_autoconf, before the root wait).
+  // gts8pwifi macOS bring-up: where the GOP legacy display got to (it starts on IOResources in bsd_autoconf, before the root wait).
   if (&native_legacy_stage) {
     char line[160];
     IOService *resources = IOService::getResourceService ();
@@ -2273,7 +2273,7 @@ extern "C" bool native_source_root_policies_load (void) __attribute__((weak_impo
 
 bool NativeUfsBlock::configureVerification ()
 {
-  // gts8wifi macOS: the UFS root can be prepared before the source storage start has loaded the policy handoff
+  // gts8pwifi macOS: the UFS root can be prepared before the source storage start has loaded the policy handoff
   // (/chosen/memory-map/RootPolicies); load it here first. Idempotent: the loader returns at once once loaded.
   if (!verified_root_policy_count && &native_source_root_policies_load) {
     gRootDiagnostic.stage = "policy handoff load";

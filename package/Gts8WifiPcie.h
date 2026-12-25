@@ -2,7 +2,7 @@
 // SM8450 PCIe0 (pcie@1c00000) facts for the Galaxy Tab S8 (SM-X700) Wi-Fi: the QCA6490 / WCN6855 hw2.1 endpoint on PCIe0, one lane.
 //
 // QMP PHY (0x1c06000, gen3x1, qcom,pcie-phy-ver 0x69): the init values are the vendor devicetree's qcom,phy-sequence of
-// qcom,pcie@1c00000 (gts8wifi-rev8.dts), as (offset from the PHY base, value), in its order; every delay of that list is 0. The
+// qcom,pcie@1c00000 (gts8pwifi-rev8.dts), as (offset from the PHY base, value), in its order; every delay of that list is 0. The
 // layout is QMP v5 PCIe (phy-qcom-qmp-pcie.c qmp_pcie_offsets_v5): serdes 0x0, pcs 0x200, pcs_misc 0x600, tx 0xe00, rx 0x1000.
 // The serdes part matches mainline's sm8450_qmp_gen3_pcie_serdes_tbl value for value. The list starts with POWER_DOWN_CONTROL
 // (0x240) = 3 and ends with SW_RESET (0x200) = 0 and START_CONTROL (0x244) = 3; the probe writes those two itself after it has moved

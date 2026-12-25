@@ -3,7 +3,7 @@
 // (milestone M0: power, firmware, HCI Reset), given a stable address, and handed to macOS's own bluetoothd through the serial device
 // /dev/cu.BLTH (milestone M1: QcaBluetooth's qbt_tty.c), with every step and the HCI traffic in the kernel log ("gts8-bt: ...").
 //
-// Hardware (vendor DTS gts8wifi-rev8.dts): bt_qca6490 (qcom,qca6490): BT_EN GPIO81, WL_EN GPIO80 (left alone), SW_CTRL GPIO82,
+// Hardware (vendor DTS gts8pwifi-rev8.dts): bt_qca6490 (qcom,qca6490): BT_EN GPIO81, WL_EN GPIO80 (left alone), SW_CTRL GPIO82,
 // XO clock request GPIO204; supplies pm8350 s11 (aon/dig), pm8350c s1 (rfa1), pm8350 s12 (rfa2), pmr735a l7 (asd), all RPMh.
 // UART: qcom,qup_uart@894000 (msm-geni-serial-hs, QUP wrapper 2 SE5, wrapper qupv3_2_geni_se@8c0000, apps SMMU stream 0x483),
 // SPI 0x24b (GIC INTID 619, used with bt-irq=1; polled otherwise), pins GPIO76-79 CTS/RTS/TX/RX function qup20 (function 1, pinctrl-sm8450.c).

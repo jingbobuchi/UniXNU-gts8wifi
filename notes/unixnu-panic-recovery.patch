@@ -6,7 +6,7 @@ index ca4dc4e..82d4a6b 100644
          if not any(base <= text and text + 256 <= base + size for base, size, _, _ in SEGMENTS):
              raise SystemExit('Invalid _boot_progress_panic_text')
          definitions.append(f'-DPANIC_TEXT={text:#x}UL')
-+    # Optional: a board's restart-into-recovery after a panic (gts8wifi gts8-panic-twrp.patch): the mapped IMEM page and the
++    # Optional: a board's restart-into-recovery after a panic (gts8pwifi gts8-panic-twrp.patch): the mapped IMEM page and the
 +    # seconds to keep the screen. Kernels without them get 0 (park forever).
 +    for macro, name, width in (('PANIC_IMEM', '_gts8_panic_imem', 8), ('PANIC_SECONDS', '_gts8_panic_seconds', 4)):
 +        address = symbols.get(name)
@@ -49,7 +49,7 @@ index 188a2c8..9682959 100644
    mark[1] = 0x5CEEDA7Au;
    __asm__ volatile ("dsb sy");
 +  /* A board that found its PMIC's restart-reason channel (PANIC_IMEM holds the channel's mapped address: SPMI arbiter write
-+   * channel of PMK8350 SDAM 0x7100, gts8wifi Gts8TouchProbe.cpp) restarts into recovery after PANIC_SECONDS: restart reason 1
++   * channel of PMK8350 SDAM 0x7100, gts8pwifi Gts8TouchProbe.cpp) restarts into recovery after PANIC_SECONDS: restart reason 1
 +   * ("recovery", qcom-reboot-reason, bits 7:1 of SDAM 0x48), then PSCI SYSTEM_RESET. */
 +  if (PANIC_IMEM != 0 && PANIC_SECONDS != 0) {
 +    const u64 ch = *(volatile const u64 *)PANIC_IMEM;

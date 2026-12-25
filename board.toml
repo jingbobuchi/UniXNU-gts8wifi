@@ -1,9 +1,9 @@
 schema_version = 2
 
 [board]
-name = "gts8wifi"
+name = "gts8pwifi"
 soc = "SM8450"
-description = "Samsung Galaxy Tab S8 Wi-Fi (SM-X700, gts8wifi)"
+description = "Samsung Galaxy Tab S8+ Wi-Fi (SM-X800, gts8pwifi)"
 # The device package is linked as kits/<kit>. build-sheng-source-storage.py
 # (the sheng UFS runtime builder) hardcodes kits/sheng when it runs from the
 # assembled tree, so the kit folder must carry that name; the board itself is
@@ -16,11 +16,13 @@ soc_source = "sm8450"
 os_profile = "ipados-17.7.11-21H461"
 
 [userdata]
-# Samsung PIT of SM-X700 X700XXU9DYDC (CSC GTS8WIFI_EUR_OPEN.pit): USERDATA, UFS LUN 0, partition id 38,
-# start 3416064 (4096-byte blocks), count 0 (to the end of the LUN). last_lba 0x1da03f6 read from the live GPT
-# (/proc/partitions) -- the placeholder below covers only 64 GiB and must be replaced.
-first_lba = 3416064
-last_lba = 31064054
+# X800 (SM-X800, X800ZCU2BVK5) live GPT: userdata starts at LBA 3416064 (4096-byte blocks) and is the
+# tail partition of LUN 0 (last usable LBA 31065078).  The dual-boot layout (outputs/dual-boot/README.md)
+# shrinks Android's userdata to 32 GiB (3416064..11804671) and puts UniXNU in a new tail partition named
+# "unixnu" (11804672..31065078, 73.47 GiB).  Stage 0 kernel builds do not read this section; the payload
+# builder does, so these values describe the macOS partition once ShengUfs learns native-ufs-partition=unixnu.
+first_lba = 11804672
+last_lba = 31065078
 lba_bytes = 4096
 
 
@@ -29,7 +31,7 @@ lba_bytes = 4096
 include = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "XnuPrelink", "DarwinBoot", "ShengUfs", "VirtioMmioBlock", "RamBlock", "VerifiedRoot", "GopFramebuffer", "AppleKeyStoreState", "ShengHidInput", "ArmSmmu4K", "AdrenoFirmware", "AdrenoPM4"]
 
 [kernel]
-defconfig = "gts8wifi_ipados17_defconfig"
+defconfig = "gts8pwifi_ipados17_defconfig"
 config_fragments = ["arch:configs/common.config", "soc:configs/sm8450.config", "os:configs/ipados.config"]
 patch_series = ["arch:patches/xnu/series", "soc:patches/xnu/series", "os:patches/xnu/series", "device:patches/xnu-ipados17/series"]
 # Storage bindings: scripts/build-storage-bindings.py (from FFT-infra/UniXNU 279ed14, alioth) falls back to the recorded
@@ -39,16 +41,16 @@ archives = ["build-corecrypto-14.py", "build-corecrypto-14.py --namespace", "com
 
 
 [device_tree]
-source = "device:dts/gts8wifi.dts"
+source = "device:dts/gts8pwifi.dts"
 include_dirs = ["soc:dts"]
 
 [firmware]
 # The firmware is the current Mu-Silicium checkout (UniXNU/uefi-sheng); this
 # repository carries the cupid platform overlay under firmware/ (cupidPkg and
 # the cupid.toml boot-image config) and the CI copies it into that checkout.
-config = "gts8wifi"
-dsc = "Platforms/Samsung/gts8wifiPkg/gts8wifi.dsc"
-fd = "Build/gts8wifiPkg/{target}_CLANGPDB/FV/SILICIUM_UEFI.fd"
+config = "gts8pwifi"
+dsc = "Platforms/Samsung/gts8pwifiPkg/gts8pwifi.dsc"
+fd = "Build/gts8pwifiPkg/{target}_CLANGPDB/FV/SILICIUM_UEFI.fd"
 # Gic-Spurious masks interrupts with no registered handler (as sheng does).
 patches = ["Resources/MuPatches/Gic-Spurious.patch"]
 # Binaries is deliberately absent: cupidPkg runs with CUPID_VENDOR_HW = 0 and
@@ -58,13 +60,13 @@ packages = ["{uefi}", "{uefi}/Platforms/Samsung", "{tree}/package", "{tree}/driv
 
 [firmware.defines]
 ENABLE_SECUREBOOT = "1"
-DEVICE_MODEL = "gts8wifi"
+DEVICE_MODEL = "gts8pwifi"
 MEMORY_PROTECTION = "TRUE"
 SHIP_MODE = "FALSE"
-BUILDID_STRING = "gts8wifi-ios27"
+BUILDID_STRING = "gts8pwifi-ios27"
 
 [bootimg]
-dtb = "build/gts8wifi/gts8wifi.dtb"
+dtb = "build/gts8pwifi/gts8pwifi.dtb"
 # Stock ABL FDT already carries the cont_splash_region on most waipio devices;
 # keep the node here until the live cupid DTB is dumped, then drop it if present.
 # (the stock X700 DTB already carries /reserved-memory/splash_region at 0xb8000000 + 0x2b00000: no node added)
@@ -74,7 +76,7 @@ dtb = "build/gts8wifi/gts8wifi.dtb"
 # the initrd top-down from 0xB8000000 after vendor_boot's 20.8 MiB ramdisk; 84.8 MiB in total booted, 92.8 MiB hung at
 # the Samsung logo (ABL buffers near 0xB2000000), so the encoded BOOT ramdisk stays at or below 60 MiB.
 ramdisk_compression = "uefi-chunks"
-ramdisk_max_bytes = 68157440   # gts8wifi macOS test: 65 MiB (with vendor_boot 20.8 MiB = 85.8 MiB; 84.8 booted, 92.8 hung)
+ramdisk_max_bytes = 68157440   # gts8pwifi macOS test: 65 MiB (with vendor_boot 20.8 MiB = 85.8 MiB; 84.8 booted, 92.8 hung)
 
 [payload]
 volume = "GTS8ESP"
@@ -103,7 +105,7 @@ chip_id = "457"
 # Measured /proc/iomem: the largest contiguous System RAM run is
 # 0x840000000-0x97fffffff (5 GiB) with a reserved tail from 0x96ef68000.
 # 0x12e000000 (4.6875 GiB) stays below that tail.
-owned_memory_size = "0x120000000"   # 4.5 GiB of the 0x840000000 run (UEFI maps it as conventional up to 0x96E000000); 2 GiB ran out at ~160 processes
+owned_memory_size = "0x118000000"   # X800 live /proc/iomem: 0x840000000 run is System RAM up to 0x95b3fffff before the reserved tail at 0x95b400000; 0x118000000 = 4.375 GiB ends at 0x958000000
 unique_chip_id = "required"
 
 [adt.defaults.u32]
@@ -119,8 +121,8 @@ artwork-display-gamut = "sRGB"
 unixnu = "../UniXNU"
 
 [package.defconfig]
-"ipados-17.7.11-21H461" = "gts8wifi_ipados17_defconfig"
-"macos-27.3-26C5035r" = "gts8wifi_macos_defconfig"
+"ipados-17.7.11-21H461" = "gts8pwifi_ipados17_defconfig"
+"macos-27.3-26C5035r" = "gts8pwifi_macos_defconfig"
 
 # [adt.chosen.bytes] boot-manifest-hash removed: with CONFIG_XNU_OWNER_BOOT_MANIFEST the kernel publishes its own
 # owner hash over the verified OS and SystemOS envelopes and refuses to replace an existing one (status 3).
@@ -151,7 +153,7 @@ include = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "XnuPrelink", "DarwinBoot",
 [os_overrides."macos-27.3-26C5035r".kernel]
 # build-gts8-wifi.py: Wi-Fi (package/Gts8WifiProbe.cpp, gts8-wifi=<n>) into build/gts8-wifi/libGts8Wifi.a, force-loaded by the defconfig.
 # build-gts8-audio.py: speakers step 1 (package/Gts8Audio.cpp, gts8-aud=<bits>, default 3) into build/gts8-audio/libGts8Audio.a.
-defconfig = "gts8wifi_macos_defconfig"
+defconfig = "gts8pwifi_macos_defconfig"
 config_fragments = ["arch:configs/common.config", "os:configs/macos.config"]
 patch_series = ["arch:patches/xnu/series", "soc:patches/xnu-12377/series", "os:patches/xnu/series", "device:patches/xnu-macos/series"]
 archives = ["build-corecrypto-14.py", "build-corecrypto-14.py --namespace", "component:ArmDTPlatform", "component:ArmCpu", "build-libpthread-kernel.py", "component:ShengUfs", "component:RamBlock", "component:SoftwareAES", "component:AppleKeyStoreState", "build-gop-legacy-display-27.py", "build-macos-stubs.py", "build-adreno730.py", "build-gts8-wifi.py", "build-gts8-audio.py"]

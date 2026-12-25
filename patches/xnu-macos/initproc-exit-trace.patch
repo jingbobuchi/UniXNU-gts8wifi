@@ -10,7 +10,7 @@ index b5633e4..c2d9356 100644
  		} else {
 @@ -2023,2 +2024,6 @@ proc_handle_critical_exit(proc_t p, int rv)
  
-+/* gts8wifi bring-up: launchd's user call chain, shown in the initproc panic string. */
++/* gts8pwifi bring-up: launchd's user call chain, shown in the initproc panic string. */
 +extern char gts8_initproc_trace[400];
 +char gts8_initproc_trace[400];
 +
@@ -19,7 +19,7 @@ index b5633e4..c2d9356 100644
  
 +	if (p == initproc) {
 +		/*
-+		 * gts8wifi bring-up: where launchd stopped, put in the initproc panic string: the exiting thread's user pc,
++		 * gts8pwifi bring-up: where launchd stopped, put in the initproc panic string: the exiting thread's user pc,
 +		 * lr and frame chain, and the shared cache's first mapping (its slide gives the unslid cache addresses).
 +		 * ARM_THREAD_STATE64 (flavor 6, 68 words): x0-x28, fp, lr, sp, pc, cpsr, flags.
 +		 */

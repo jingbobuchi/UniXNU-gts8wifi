@@ -51,6 +51,6 @@ jobs:
           tar -C out -czf - . | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:ARTIFACT_KEY -out upload/camera-tools.tgz.enc
       - uses: actions/upload-artifact@v4
         with:
-          name: gts8wifi-macos-camera-tools
+          name: gts8pwifi-macos-camera-tools
           path: upload/
           retention-days: 3

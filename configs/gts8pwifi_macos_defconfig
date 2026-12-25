@@ -1,4 +1,4 @@
-# Galaxy Tab S8 Wi-Fi (SM-X700), macOS 27.3 (26C5035r) stage 1: the arm64e kernel with CPU, AES, the UFS root from
+# Galaxy Tab S8+ Wi-Fi (SM-X800), macOS 27.3 (26C5035r) stage 1: the arm64e kernel with CPU, AES, the UFS root from
 # userdata (owner-signed OS, SystemOS and App windows, source storage), the Data seed in RAM and the GOP legacy display. The
 # Adreno 730 Metal accelerator (gts8-gpu); the display stays on CPU copies. Built on a GitHub macos-26 runner
 # (xnu-12377 needs Apple clang); payload and boot image are made on the Linux host.

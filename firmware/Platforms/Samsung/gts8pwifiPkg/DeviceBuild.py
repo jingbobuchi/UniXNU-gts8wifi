@@ -24,10 +24,10 @@ from edk2toollib.utility_functions import RunCmd
 #                                Common Configuration                                     #
 # ####################################################################################### #
 class CommonPlatform ():
-    PackagesSupported = ("gts8wifiPkg")
+    PackagesSupported = ("gts8pwifiPkg")
     ArchSupported = ("AARCH64")
     TargetsSupported = ("DEBUG", "RELEASE")
-    Scopes = ('gts8wifi', 'gcc_aarch64_linux', 'edk2-build')
+    Scopes = ('gts8pwifi', 'gcc_aarch64_linux', 'edk2-build')
     WorkspaceRoot = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
     PackagesPath = (
         os.path.join(os.environ.get("UNIXNU_ROOT", os.path.join(WorkspaceRoot, "..", "UniXNU")), "package"),
@@ -99,10 +99,10 @@ class SettingsManager (UpdateSettingsManager, SetupSettingsManager, PrEvalSettin
         return build_these_packages
 
     def GetPlatformDscAndConfig (self) -> tuple:
-        return ("gts8wifiPkg/gts8wifi.dsc", {})
+        return ("gts8pwifiPkg/gts8pwifi.dsc", {})
 
     def GetName (self):
-        return "gts8wifi"
+        return "gts8pwifi"
 
     def GetPackagesPath (self):
         return CommonPlatform.PackagesPath
@@ -136,7 +136,7 @@ class PlatformBuilder (UefiBuilder, BuildSettingsManager):
         return CommonPlatform.Scopes
 
     def GetName (self):
-        return "gts8wifiPkg"
+        return "gts8pwifiPkg"
 
     def GetLoggingLevel (self, loggerType):
         return logging.INFO
@@ -145,8 +145,8 @@ class PlatformBuilder (UefiBuilder, BuildSettingsManager):
     def SetPlatformEnv (self):
         logging.debug ("PlatformBuilder SetPlatformEnv")
 
-        self.env.SetValue ("PRODUCT_NAME", "gts8wifi", "Platform Hardcoded")
-        self.env.SetValue ("ACTIVE_PLATFORM", "gts8wifiPkg/gts8wifi.dsc", "Platform Hardcoded")
+        self.env.SetValue ("PRODUCT_NAME", "gts8pwifi", "Platform Hardcoded")
+        self.env.SetValue ("ACTIVE_PLATFORM", "gts8pwifiPkg/gts8pwifi.dsc", "Platform Hardcoded")
         self.env.SetValue ("TARGET_ARCH", "AARCH64", "Platform Hardcoded")
         self.env.SetValue ("TOOL_CHAIN_TAG", "CLANGPDB", "set default to clangpdb")
         self.env.SetValue ("EMPTY_DRIVE", "FALSE", "Default to false")

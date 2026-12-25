@@ -34,7 +34,7 @@ the login window and the session. The same password is the one `sudo` asks for.
 ## 2. Build the seed
 
 ```sh
-gh workflow run macos-roots.yml -R <you>/UniXNU-gts8wifi \
+gh workflow run macos-roots.yml -R <you>/UniXNU-gts8pwifi \
   -f roots=false -f seed=true \
   -f account_name=kim -f full_name="Kim" \
   -f auto_login=false -f lock_screen=true -f idle_minutes=0 \
@@ -44,7 +44,7 @@ gh workflow run macos-roots.yml -R <you>/UniXNU-gts8wifi \
 ## 3. Download and decrypt
 
 ```sh
-gh run download <run-id> -R <you>/UniXNU-gts8wifi -n gts8wifi-macos-roots -D ~/ipsw/mac27/seed3
+gh run download <run-id> -R <you>/UniXNU-gts8pwifi -n gts8pwifi-macos-roots -D ~/ipsw/mac27/seed3
 openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass file:<your ARTIFACT_KEY file> \
   -in ~/ipsw/mac27/seed3/data-seed.tgz.enc | tar -xzf - -C ~/ipsw/mac27/seed3
 (cd ~/ipsw/mac27/seed3 && sha256sum -c data.dbr.sha256)

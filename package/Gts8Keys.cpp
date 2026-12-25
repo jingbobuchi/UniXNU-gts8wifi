@@ -2,7 +2,7 @@
 // Galaxy Tab S8 (SM-X700) hardware buttons on macOS: volume up/down as the HID consumer Volume Increment/Decrement keys, and the power
 // key's short press as "screen off" (the panel backlight dark, Gts8Backlight.cpp), optionally locking the screen first.
 //
-// Where the buttons are (vendor tree gts8wifi-rev8.dts):
+// Where the buttons are (vendor tree gts8pwifi-rev8.dts):
 //   * volume up: gpio_keys/vol_up, linux,code 0x73, gpios = PM8350 (SPMI SID 1) GPIO 6, active low, pulled up (key_vol_up_default:
 //     bias-pull-up, input-enable). PMIC GPIO n is peripheral 0x88 + (n - 1), so GPIO 6 is 0x8d; its input level is RT_STS (0x10) bit 0
 //     (pinctrl-spmi-gpio pmic_gpio_get).

@@ -23,7 +23,7 @@
  		error = sysctl_root(FALSE, string_is_canonical, namestring, namestringlen, name, namelen, &req2);
 +
 +		/*
-+		 * gts8wifi (UniXNU): AppleImage4 answers EAGAIN until the crypto accelerator is there, and this board never has one: mobileassetd's
++		 * gts8pwifi (UniXNU): AppleImage4 answers EAGAIN until the crypto accelerator is there, and this board never has one: mobileassetd's
 +		 * security.mac.image4.nonce.generate_proposal went round here for ever, up to 2000 times a second with four log lines each (v191, v193).
 +		 * It still waits, but looks once a second and can be interrupted. img4pace=0: as before.
 +		 */

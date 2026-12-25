@@ -7,7 +7,7 @@ diff --git a/osfmk/kern/thread.c b/osfmk/kern/thread.c
  #endif /* CONFIG_DTRACE */
 +
 +/*
-+ * gts8wifi (UniXNU) bring-up: where the CPU time goes, for the boot log (log only, changes nothing). gts8_thread_report()
++ * gts8pwifi (UniXNU) bring-up: where the CPU time goes, for the boot log (log only, changes nothing). gts8_thread_report()
 + * prints the threads that ran longest since its last call (recount lifetime time, which a thread is charged when it
 + * leaves a core), the totals (all, kernel_task, idle threads) and per core the thread on it now and for how long. A
 + * thread is named by its name, else its continuation (unslid, for symbolication against the kernel), with its tid and

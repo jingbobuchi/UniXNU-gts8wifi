@@ -4,7 +4,7 @@
  }
  
  /*
-+ * gts8wifi (UniXNU): binds another thread to a processor, or frees it (PROCESSOR_NULL); it moves when it next blocks. False, with
++ * gts8pwifi (UniXNU): binds another thread to a processor, or frees it (PROCESSOR_NULL); it moves when it next blocks. False, with
 + * nothing changed, when that cannot be done now: the thread sits on a run queue or runs at realtime priority. The caller tries again.
 + */
 +bool gts8_thread_steer(thread_t thread, processor_t processor);

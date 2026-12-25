@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 #ifndef NATIVE_GPU_TRACE_H
 #define NATIVE_GPU_TRACE_H
-// gts8wifi: no GPU kit is linked, so every optional Adreno/GPU-trace hook is absent at compile time (a static
+// gts8pwifi: no GPU kit is linked, so every optional Adreno/GPU-trace hook is absent at compile time (a static
 // kernel link cannot leave a weak import undefined, and a stub would look present).
 #ifndef GTS8_ABSENT_GPU_HOOK
 #define GTS8_ABSENT_GPU_HOOK ((void (*)(void))nullptr)

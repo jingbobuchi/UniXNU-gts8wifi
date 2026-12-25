@@ -6,7 +6,7 @@ diff --git a/osfmk/arm64/cpu.c b/osfmk/arm64/cpu.c
  #endif /* DEVELOPMENT || DEBUG */
  
 +/*
-+ * gts8wifi (UniXNU, Gunyah on SM8450): a core leaves SIGPdisabled only when it takes its first IPI, and no core here
++ * gts8pwifi (UniXNU, Gunyah on SM8450): a core leaves SIGPdisabled only when it takes its first IPI, and no core here
 + * takes one (ArmCpu sends no start-up self-IPI: it reset this board). Stock cpu_idle() refuses WFI to such a core, so
 + * the idle thread of every idle core spun at full speed: the tablet's idle heat. With idlepoll=<us> (default 2000; v120: 1000 cost about a tenth of each core in wakeups) an
 + * idle core with SIGPdisabled waits in WFI instead, its virtual timer set at most that far ahead, and the idle loop

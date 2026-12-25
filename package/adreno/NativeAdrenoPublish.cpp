@@ -1624,7 +1624,7 @@ extern "C" IOService *native_adreno_published_service()
     return g.service;
 }
 
-/* gts8wifi macOS: the plugin's text (the render server's result and problem lines, other processes' failure lines, the telemetry table)
+/* gts8pwifi macOS: the plugin's text (the render server's result and problem lines, other processes' failure lines, the telemetry table)
  * for the UFS boot log, printed by the log writer (LegacyDisplayProbe27.cpp) when something changed since the last call. */
 extern "C" void gts8_gpu_text_dump(void);
 extern "C" void gts8_gpu_text_dump(void)

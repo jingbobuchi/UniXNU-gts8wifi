@@ -15,7 +15,7 @@ index 9541009..82d8b59 100644
    EFI_HANDLE  Handle;
  
 +  //
-+  // gts8wifi bring-up: the RAM ranges the bootloader filled into /memory (device_type "memory", 2+2 cells), for the
++  // gts8pwifi bring-up: the RAM ranges the bootloader filled into /memory (device_type "memory", 2+2 cells), for the
 +  // loader's hand-off screen. Up to eight (base, size) pairs.
 +  //
 +  {
@@ -42,7 +42,7 @@ index 9541009..82d8b59 100644
 +  }
 +
 +  //
-+  // gts8wifi bring-up: which MiB of the free high DRAM keep what is written. Each free MiB from 0x840000000 to
++  // gts8pwifi bring-up: which MiB of the free high DRAM keep what is written. Each free MiB from 0x840000000 to
 +  // 0x980000000 is borrowed, a pattern is written at three places and read back, and the MiB is returned. Up to
 +  // eight failing runs, as (first MiB << 16 | last MiB) counted from 0x840000000.
 +  //
@@ -154,7 +154,7 @@ index 9541009..82d8b59 100644
 +    // For the loader's hand-off screen (DarwinBoot prints it): initrd start, end and the bytes claimed here.
 +    InitrdInfo[0] = Start;
 +    InitrdInfo[1] = End;
-+    // gts8wifi bring-up: which 64 KiB chunks (aligned to physical 64 KiB) of the initrd read back as zeros. Up to
++    // gts8pwifi bring-up: which 64 KiB chunks (aligned to physical 64 KiB) of the initrd read back as zeros. Up to
 +    // eight runs, each as absolute (first chunk address >> 16) << 32 | (last chunk address >> 16).
 +    {
 +      UINT64  Chunk, First = (Start + 0xFFFF) & ~0xFFFFULL, Last = End & ~0xFFFFULL;
@@ -246,7 +246,7 @@ index ca4dc4e..82d4a6b 100644
          if not any(base <= text and text + 256 <= base + size for base, size, _, _ in SEGMENTS):
              raise SystemExit('Invalid _boot_progress_panic_text')
          definitions.append(f'-DPANIC_TEXT={text:#x}UL')
-+    # Optional: a board's restart-into-recovery after a panic (gts8wifi gts8-panic-twrp.patch): the mapped IMEM page and the
++    # Optional: a board's restart-into-recovery after a panic (gts8pwifi gts8-panic-twrp.patch): the mapped IMEM page and the
 +    # seconds to keep the screen. Kernels without them get 0 (park forever).
 +    for macro, name, width in (('PANIC_IMEM', '_gts8_panic_imem', 8), ('PANIC_SECONDS', '_gts8_panic_seconds', 4)):
 +        address = symbols.get(name)
@@ -291,7 +291,7 @@ index 188a2c8..cec82c0 100644
    mark[1] = 0x5CEEDA7Au;
    __asm__ volatile ("dsb sy");
 +  /* A board that found its PMIC's restart-reason channel (PANIC_IMEM holds the channel's mapped address: SPMI arbiter write
-+   * channel of PMK8350 SDAM 0x7100, gts8wifi Gts8TouchProbe.cpp) restarts into recovery after PANIC_SECONDS: restart reason 1
++   * channel of PMK8350 SDAM 0x7100, gts8pwifi Gts8TouchProbe.cpp) restarts into recovery after PANIC_SECONDS: restart reason 1
 +   * ("recovery", qcom-reboot-reason, bits 7:1 of SDAM 0x48), then PSCI SYSTEM_RESET. */
 +  if (PANIC_IMEM != 0 && PANIC_SECONDS != 0) {
 +    const u64 ch = *(volatile const u64 *)PANIC_IMEM;

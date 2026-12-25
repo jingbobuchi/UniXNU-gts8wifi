@@ -7,7 +7,7 @@ index 7cd7cb4..d1ded87 100644
  
  #define WINDOW_SIZE  SIZE_256MB
 +
-+// gts8wifi bring-up diagnostics (entry word in the file buffer and in the window after the copy).
++// gts8pwifi bring-up diagnostics (entry word in the file buffer and in the window after the copy).
 +STATIC UINT64  mDiagEntrySeg = MAX_UINT64, mDiagEntryFileAt, mDiagImage, mDiagImageSize;
 +STATIC UINT32  mDiagEntryBuffer, mDiagEntryWindow, mDiagImageCrc;
  #define BLOCK_SIZE   SIZE_2MB
@@ -17,7 +17,7 @@ index 7cd7cb4..d1ded87 100644
      CopyMem ((VOID *)(UINTN)(Address + Kernel.Segments[Index].Address - Kernel.Base),
               (UINT8 *)Image + Kernel.Segments[Index].FileOffset, (UINTN)Kernel.Segments[Index].FileSize);
    }
-+  // gts8wifi bring-up: the entry word in the file buffer and in the window right after the copy (printed later).
++  // gts8pwifi bring-up: the entry word in the file buffer and in the window right after the copy (printed later).
 +  for (Index = 0; Index < Kernel.Count; Index++) {
 +    if ((Kernel.Entry >= Kernel.Segments[Index].Address) &&
 +        (Kernel.Entry - Kernel.Segments[Index].Address < Kernel.Segments[Index].FileSize)) {
@@ -95,7 +95,7 @@ index 7cd7cb4..d1ded87 100644
    DEBUG ((DEBUG_ERROR, "ID_AA64MMFR0_EL1 0x%lx  (PARange %lu, 4 KiB granule %a)\n", READ_SYSREG (id_aa64mmfr0_el1),
            READ_SYSREG (id_aa64mmfr0_el1) & 0xF, (((READ_SYSREG (id_aa64mmfr0_el1) >> 28) & 0xF) == 0xF) ? "NOT supported" : "supported"));
    DEBUG ((DEBUG_ERROR, "ID_AA64PFR0_EL1  0x%lx\n", READ_SYSREG (id_aa64pfr0_el1)));
-+  // gts8wifi bring-up: hold the hand-off lines on screen, a fault at the kernel entry scrolls them away.
++  // gts8pwifi bring-up: hold the hand-off lines on screen, a fault at the kernel entry scrolls them away.
 +  DEBUG ((DEBUG_ERROR, "entry seg %lu file+0x%lx  buffer 0x%lx (size 0x%lx): %08x  window after copy: %08x\n",
 +          mDiagEntrySeg, mDiagEntryFileAt, mDiagImage, mDiagImageSize, mDiagEntryBuffer, mDiagEntryWindow));
 +  DEBUG ((DEBUG_ERROR, "kernel file crc32 %08x\n", mDiagImageCrc));

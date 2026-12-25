@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""UniXNU's make-macos-data-seed.py with the gts8wifi session settings added to the seed.
+"""UniXNU's make-macos-data-seed.py with the gts8pwifi session settings added to the seed.
 
 Run it from the UniXNU checkout with the same arguments as make-macos-data-seed.py (as root), plus the gts8 options below:
 

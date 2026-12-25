@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: BSD-2-Clause-Patent
-// gts8wifi macOS 27.3 (26C5035r): starts the touch screen's HID device (drivers/ShengHidInput NativeHidInput.cpp, compiled against the
+// gts8pwifi macOS 27.3 (26C5035r): starts the touch screen's HID device (drivers/ShengHidInput NativeHidInput.cpp, compiled against the
 // public IOHIDFamily headers and bound to the collection's original IOHIDDevice by scripts/build-gop-legacy-display-27.py). After
 // UniXNU-sheng's package/HidInputProbe.cpp (macOS: offline-hid-input=1 offline-hid-home=1 touch-hid=1); the iPadOS 17 build keeps
 // package/HidInputProbe.cpp.

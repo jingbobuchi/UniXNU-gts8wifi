@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Definitions the macOS stage-0 kernel needs that no selected component provides (CONFIG_XNU_EXTRA_LD_ARCHIVES).
 
-macOS 27.3 (xnu-12377), gts8wifi stage 0 has no source storage, boot-process package or platform sleep code. The
+macOS 27.3 (xnu-12377), gts8pwifi stage 0 has no source storage, boot-process package or platform sleep code. The
 profile's patches reference them; each definition here answers as absent:
 
   arm64_platform_sleep_hook        ArmCpu installs its PSCI sleep here when armcpu-sleep is on; a plain pointer (NULL).
