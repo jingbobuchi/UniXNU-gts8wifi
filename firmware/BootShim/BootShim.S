@@ -50,6 +50,7 @@ _Entry:
   str   x13, [x12]
   str   x13, [x12, #8]
   str   x13, [x12, #16]
+  str   x11, [x12, #24]           /* debug: remember where ABL placed the payload */
   ldr   x14, =FD_SIZE
   add   x14, x11, x14
   ldr   x15, [x14]
