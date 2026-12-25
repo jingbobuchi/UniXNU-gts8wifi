@@ -3,7 +3,7 @@ name: Linux firmware
 # Builds the gts8pwifi (Galaxy Tab S8+ SM-X800) UEFI firmware volume, the UniXNU package and the stage-0 boot image
 # on a Linux runner: Mu_Basecore (edk2) + uefi-sheng + this repository's gts8pwifiPkg overlay. The kernel is built
 # separately by macos-kernel.yml (it needs Apple clang); this workflow validates the X800 platform package
-# (MemoryMapLib from the stock X800 uefi.elf, 1752x2800 SimpleFbDxe, FD 0xA7000000+0x300000) and packs a boot image
+# (MemoryMapLib from the stock X800 uefi.elf, 2800x1752 SimpleFbDxe, FD 0xA7000000+0x300000) and packs a boot image
 # with an empty ramdisk (stage 0: UEFI menu + DarwinBoot, no payload yet).
 
 on:

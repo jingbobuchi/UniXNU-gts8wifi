@@ -4,7 +4,7 @@
 // and the stock vendor_boot DTB + dtbo (dts/dtbo_0.dts).
 //   - memory: 5 banks as filled by ABL (see below)
 //   - /reserved-memory/splash_region: 0xb8000000 + 0x2b00000 (no no-map in the live FDT)
-//   - panel: S6TUUM1 AMSA24VU01, 2800x1752 landscape (1752x2800 portrait raster)
+//   - panel: S6TUUM1 AMSA24VU01, native 2800x1752 landscape raster (ABL scan-out)
 /dts-v1/;
 /include/ "sm8450.dtsi"
 

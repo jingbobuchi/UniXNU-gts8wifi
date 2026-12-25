@@ -68,12 +68,13 @@
   #
   # Simple Frame Buffer
   #
-  # X800 panel: S6TUUM1 AMSA24VU01, 2800x1752 landscape = 1752x2800 portrait raster (same ABL
-  # scan-out orientation as the X700 port).  ABL leaves this framebuffer scanning out;
-  # SimpleFbDxe publishes a GOP on it.
+  # X800 panel: S6TUUM1 AMSA24VU01, native 2800x1752 landscape (dtsi panel-width=0xaf0=2800,
+  # panel-height=0x6d8=1752).  ABL leaves a 2800x1752 landscape framebuffer scanning out;
+  # SimpleFbDxe publishes a GOP on it.  Do not copy X700's 1752x2800 portrait geometry:
+  # writing 1752-wide rows into the 2800-wide scan-out garbles the UEFI console.
   #
-  gSiliciumPkgTokenSpaceGuid.PcdFrameBufferWidth|1752
-  gSiliciumPkgTokenSpaceGuid.PcdFrameBufferHeight|2800
+  gSiliciumPkgTokenSpaceGuid.PcdFrameBufferWidth|2800
+  gSiliciumPkgTokenSpaceGuid.PcdFrameBufferHeight|1752
   gSiliciumPkgTokenSpaceGuid.PcdFrameBufferColorDepth|32
   gSiliciumPkgTokenSpaceGuid.PcdFrameBufferFontScale|3
   # 0.25 s per console line so a phone video captures driver errors, and

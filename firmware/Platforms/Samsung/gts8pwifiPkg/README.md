@@ -12,7 +12,7 @@ boot-image config.
 | --- | --- |
 | SoC package | `Silicon/Qualcomm/WaipioPkg` (SM8450, 8 cores, GIC 0x17100000) |
 | Vendor hardware | **off** (`GTS8_VENDOR_HW = 0`), no `Binaries/gts8pwifi` needed |
-| Display | `SimpleFbDxe` on ABL's scan-out, 1752x2800 portrait raster (2800x1752 panel) |
+| Display | `SimpleFbDxe` on ABL's scan-out, 2800x1752 landscape raster (native panel timing) |
 | FD window | `0xA7000000` + `0x300000` (measured stock X800 `uefi.elf`: PT_LOAD at 0xA7000000, memsz 0x300000) |
 | Boot image header | v4, 4096-byte pages |
 
