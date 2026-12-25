@@ -263,3 +263,47 @@ written to the tablet. ShengUfs must learn a boot argument for the partition nam
 `drivers/ShengUfs/RootLayout.h` hardcodes `"userdata"`. `DATA_GIB` in
 `.github/workflows/macos-roots.yml` (currently 84) must shrink to fit 73.47 GiB
 (estimated 52-56, after root-image size is known). Details: `outputs/dual-boot/README.md`.
+
+## 2026-12-25 late: GitHub build pipeline (Linux firmware, kernel, roots, runtime)
+
+### Linux firmware build (`.github/workflows/linux-firmware.yml`, ubuntu-24.04)
+
+Run 51807936550 succeeded in 3 minutes: `unixnu build package` (UniXNU.efi, UniXNUDxe, UniXNURamDiskDxe),
+`unixnu build firmware` (Mu_Basecore cfb9372 + uefi-sheng + this repo's `gts8pwifiPkg` overlay), dtc compile of
+`dts/gts8pwifi.dts` (2,684 B), and `unixnu bootimg --ramdisk none` (stage 0: BootShim 336 B + FD 3 MiB + DTB,
+header v4, 1,044,480 B). Artifacts (encrypted with ARTIFACT_KEY): `SILICIUM_UEFI.fd` sha256 `cb1c1344...d21c88`,
+`boot.img` sha256 `80774dd2...e857640`. GitHub requires the workflow file on the default branch to dispatch it, so
+`main` carries a copy of the workflow and the run uses `--ref x800-gts8pwifi`.
+
+### X800 platform package changes (commit d3de01e)
+
+- `firmware/Platforms/Samsung/gts8pwifiPkg/Library/MemoryMapLib/MemoryMapLib.c`: rewritten from the `[MemoryMap]`
+  table embedded in the stock X800 `uefi.elf` (X800ZCU2BVK5): 27 DDR entries + HYP + RAM Partition + 14 register
+  regions. Only two edits: UEFI FD 0xA7000000+0x300000 / UEFI FD Reserved 0xA7300000+0x300000 (3 MiB FD window,
+  same 0xA7000000..0xA7600000 span as stock) and RAM Partition 0x840000000+0x118000000 (4.375 GiB owned window).
+- `drivers/ShengUfs/NativeUfs.cpp`: `native_ufs_root_partition()` reads boot arg `native-ufs-partition` (default
+  `userdata`); `RootLayout.h` matches that GPT name; `package/SourceStorage.cpp` and `package/Gts8WifiFile.c` use it
+  too. `board.toml` macOS `kernel_args` carries `native-ufs-partition=unixnu`.
+- `dts/gts8pwifi.dts`: single contiguous `/memory` range `0x80000000+0x80000000` (the ADT generator requires one
+  range; the live 5-bank map is recorded in the comment). `splash_region` 0xb8000000+0x2b00000 stays.
+
+### Dual-boot capacity math (DATA_GIB = 56)
+
+Root image (`unixnu build userdata`): 1 MiB manifest + OS 13,822 MiB + SystemOS 2,782 MiB + App 52 MiB =
+16,657 MiB = 16.2666 GiB = 4,264,192 blocks (from `scripts/policies/macos-27.3-26C5035r/*/verification.json`
+`image_bytes`: OS 14,493,417,472; SystemOS 2,917,138,432; App 54,525,952).
+
+`unixnu` partition: 19,260,407 blocks. ShengUfs store window = `1 + bitmapBlocks(pages) + pages` blocks with
+`pages = DATA_GIB * 262144`, `bitmapBlocks = pages / 32768 = 8 * DATA_GIB`; reserve 1024 MiB = 262,144 blocks;
+guard 1,024 blocks. G=56: 4,264,192 + 1,024 + 262,144 + 14,680,513 = 19,207,873 <= 19,260,407 (52,534 blocks
+spare). G=57 needs 19,470,033 blocks: does not fit. `.github/workflows/macos-roots.yml` now sets `DATA_GIB: "56"`.
+
+### Runs in flight (2026-12-25 15:42 UTC)
+
+- `macos-kernel.yml` 51808848979: rebuilds the kernel with the ShengUfs partition-name change and now also
+  collects `root-policies.bin` (VROOTB01, from `build/sheng-source-storage/`).
+- `macos-roots.yml` 51808859154 (`roots=true, seed=false`): exports the encrypted OS/SystemOS/App raw windows.
+- `macos-runtime.yml` 51808876407: builds the macOS 27 runtime addon (Adreno Metal plugin, apfs_boot_util,
+  bluetoothd) and its trust bundle.
+- Fork secrets: `ARTIFACT_KEY`, `UNIXNU_UNIQUE_CHIP_ID` set; `UNIXNU_ACCOUNT_PASSWORD` still to be set by the user
+  (needed for the Data seed step of `macos-roots.yml`).
