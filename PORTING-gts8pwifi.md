@@ -199,3 +199,67 @@ IOMMU. No card inserted -> no `/dev/block/mmcblk*`. UniXNU (gts8pwifi repo and
 this copy) has no SDHCI / SD Card driver and no storage backend for it, so the
 TF card is not usable as a macOS Data store until a new XNU SDHCI driver
 exists. Android can still use the TF card normally; it is useful for backups.
+
+## Root and live device data (2026-12-25)
+
+Root: `fei-ke/Magisk v28.0-mod` (commit `4d17fe1e`, versionCode 28000), installed as
+`com.topjohnwu.magisk`. Stock Magisk v31.1 booted but the CHN setup wizard failed
+activation with `[2002]-45` (TEE keymaster returns -45 with a custom boot); the fei-ke
+fork bind-mounts a stub `/data/local/tmp/ActivationDevice_V2` over the system app,
+which skips the TEE check. `su` lives at `/debug_ramdisk/su` only.
+Boot = `work/magisk/feike/out/new-boot.img` (sha256 `5afde1b7cc054e5f...`), built by
+GitHub `jingbobuchi/x800-root-build` run 51782047007. vbmeta = `work/magisk/vbmeta_disabled.img`
+(flags 3, 131072 B). 65 partitions backed up to `work/backup/x800-X800ZCU2BVK5-2026-12-25/`
+(no super/userdata); raw dumps in `outputs/x800-root-dumps/`.
+
+### Live memory map (from `/sys/firmware/fdt`, `outputs/x800-root-dumps/fdt.dts`)
+
+`/memory` reg (5 banks, filled by ABL):
+`<0 0x80000000 0 0x6a000000>`, `<0 0xf1400000 0 0xec00000>`, `<0x8 0 0 0x3ab00000>`,
+`<0x8 0x40000000 1 0x40000000>` (0x840000000..0x97fffffff, 5 GiB), `<0x8 0x3b100000 0 0x1e00000>`.
+
+`/proc/iomem` top-level System RAM runs: `80640000-807fffff`, `808f4000-808fffff`,
+`81200000-83dfffff`, `89700000-898fffff`, `8b91c000-8b9fffff`, `9fd00000-a6dfffff`,
+`a6e40000-a7cfffff`, `a8000000-e05fffff`, `e0a00000-e87fffff`, `f1400000-ffffffff`
+(children `f2c00000-ffbfffff` reserved), `800000000-800afffff` (tail reserved),
+`800b02000-83aafffff` (`800c00000-80b8fffff` reserved), `83b100000-83cefffff`,
+`840000000-97fffffff` (reserved tail from `95b400000`: `95b400000-977ffffff` plus small holes).
+
+Largest clean high run for DarwinBoot: `0x840000000 .. 0x95b3fffff` = `0x11b400000` (4.43 GiB).
+`board.toml [payload.adt] owned_memory_size = 0x118000000` (4.375 GiB, ends `0x958000000`).
+
+Reserved-memory nodes (46 non-zero): see `outputs/x800-root-dumps/reserved-memory.txt`.
+Notable: `splash_region 0xb8000000+0x2b00000` (not no-map), `mpss 0x8bc00000+0x13200000`,
+`adsp 0x84500000+0x3b00000`, `cdsp 0x89900000+0x2000000`, `slpi 0x88000000+0x1700000`,
+`oem_vm 0xbb000000+0x5000000`, `trust_ui_vm 0xe0b00000+0x45f2000`,
+`sec_qcom_rdx_bootdev 0x800c00000+0xad00000`, `xbl_ramdump 0xa7d00000+0x300000`,
+`tz_stat 0xe8800000+0x100000`, `tags 0xe8900000+0x1200000`, `qtee 0xe9b00000+0x500000`.
+
+### Stock X800 UEFI window
+
+`imgs/uefi.elf`: ELF64, one PT_LOAD at `0xa7000000`, filesz/memsz `0x300000`, entry `0xa7000000`.
+Same base as X700; `firmware/Resources/Configs/gts8pwifi.toml` should use
+`base = 0xA7000000`, `size = 0x300000` (FD_BLOCKS 768), not the old ingres `0xA7100000`.
+The X800 `/reserved-memory` has `xbl_ramdump` at `0xa7d00000+0x300000`, so the UEFI
+working block (stack/heaps/FV region, X700: `0xA7601000..0xA7ED9000`) must not run into
+`0xA7D00000`; `firmware/Platforms/Samsung/gts8pwifiPkg/Library/MemoryMapLib/MemoryMapLib.c`
+still carries the X700/ingres table and needs the X800 rewrite (Stage 0 item).
+
+### Live GPT (LUN0, 4096-byte LBAs, `work/device-2026-12-25/root/gpt-4k.bin`)
+
+Header: current 1, backup 31065087, first usable 6, last usable 31065078, 44 entries x 128 B
+(entries LBA2..3, entries CRC 0x9d8e7470). `userdata` (slot 37) = 3416064..31065078
+(27,649,015 blocks = 105.47 GiB), matching PIT. Full list: `outputs/x800-root-dumps/gpt-parts.json`.
+By-name: boot=sda25, recovery=sda26, vendor_boot=sda27, super=sda28, dtbo=sda34,
+userdata=sda38, vbmeta_system=sda22, vbmeta=sde20 (LUN 4).
+
+### Dual boot (decided 2026-12-25: Android 32 GiB, macOS 73.47 GiB)
+
+`outputs/dual-boot/`: `make-gpt.py` shrinks `userdata` to 3416064..11804671 (32.000 GiB)
+and adds tail partition `unixnu` 11804672..31065078 (19,260,407 blocks = 73.473 GiB,
+Microsoft Basic Data GUID). Primary/backup GPT images and CRCs verified offline; not yet
+written to the tablet. ShengUfs must learn a boot argument for the partition name
+(`native-ufs-partition=unixnu`, default `userdata`) because `findRootLayout()` in
+`drivers/ShengUfs/RootLayout.h` hardcodes `"userdata"`. `DATA_GIB` in
+`.github/workflows/macos-roots.yml` (currently 84) must shrink to fit 73.47 GiB
+(estimated 52-56, after root-image size is known). Details: `outputs/dual-boot/README.md`.
