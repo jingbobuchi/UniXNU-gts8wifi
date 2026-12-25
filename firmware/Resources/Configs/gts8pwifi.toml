@@ -7,8 +7,11 @@ requires_kernel_header = true
 #
 # UEFI FD Configs
 #
+# Measured from the X800 stock uefi.elf (X800ZCU2BVK5): ELF64, one PT_LOAD at
+# vaddr 0xA7000000, filesz/memsz 0x300000, entry 0xA7000000.  Same base as the
+# X700/cupid window; the old ingres 0xA7100000 base is wrong.
 [uefi_fd]
-base = 0xA7100000
+base = 0xA7000000
 size = 0x300000
 
 #

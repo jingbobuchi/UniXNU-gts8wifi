@@ -1,6 +1,6 @@
 # gts8pwifi firmware platform
 
-UEFI firmware overlay for the **Xiaomi 12** (`gts8pwifi`, Qualcomm **SM8450**).
+UEFI firmware overlay for the **Samsung Galaxy Tab S8+ Wi-Fi** (`gts8pwifi`, SM-X800, Qualcomm **SM8450**).
 It is copied into the current Mu-Silicium checkout (`UniXNU/uefi-sheng`) by
 the CI; that checkout supplies UniXNU, DarwinBoot, the payload FAT driver and
 the EDK II packages. The overlay adds only the gts8pwifi platform package and its
@@ -12,8 +12,8 @@ boot-image config.
 | --- | --- |
 | SoC package | `Silicon/Qualcomm/WaipioPkg` (SM8450, 8 cores, GIC 0x17100000) |
 | Vendor hardware | **off** (`GTS8_VENDOR_HW = 0`), no `Binaries/gts8pwifi` needed |
-| Display | `SimpleFbDxe` on ABL's scan-out, 1080x2400 |
-| FD window | `0xA7000000` + `0x2A2000` (measured stock `uefi.img`) |
+| Display | `SimpleFbDxe` on ABL's scan-out, 1752x2800 portrait raster (2800x1752 panel) |
+| FD window | `0xA7000000` + `0x300000` (measured stock X800 `uefi.elf`: PT_LOAD at 0xA7000000, memsz 0x300000) |
 | Boot image header | v4, 4096-byte pages |
 
 The minimal configuration is deliberate: it produces a firmware volume with the
