@@ -1,0 +1,21 @@
+# Cirrus CI (macOS arm64, macOS 26 Tahoe VM image) backup builder for the gts8pwifi (Galaxy Tab S8+ Wi-Fi, SM-X800)
+# macOS port. It builds the macOS 27.3 (26C5035r) Data seed (data.dbr) and uploads it encrypted with ARTIFACT_KEY.
+#
+# One-time setup on cirrus-ci.com: sign in with GitHub, enable this repository, and add the repository environment
+# variable ARTIFACT_KEY (same 64-hex value as the GitHub Actions secret). Pushing to the branch then triggers the task.
+task:
+  name: "macOS Data seed (gts8pwifi)"
+  macos_instance:
+    image: ghcr.io/cirruslabs/macos-tahoe-base:latest
+  timeout_in: 180m
+  env:
+    UNIXNU_REF: "4765758"
+    DATA_GIB: "56"
+    ACCOUNT_NAME: "admin"
+    FULL_NAME: "admin"
+    SEED_LANGUAGE: "zh-Hans"
+    SEED_REGION: "zh_CN"
+  script: bash ci/cirrus-seed.sh
+  seed_artifacts:
+    path: "seed/data-seed.tgz.enc"
+    type: application/octet-stream
