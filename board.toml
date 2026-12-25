@@ -105,7 +105,12 @@ chip_id = "457"
 # Measured /proc/iomem: the largest contiguous System RAM run is
 # 0x840000000-0x97fffffff (5 GiB) with a reserved tail from 0x96ef68000.
 # 0x12e000000 (4.6875 GiB) stays below that tail.
-owned_memory_size = "0x118000000"   # X800 live /proc/iomem: 0x840000000 run is System RAM up to 0x95b3fffff before the reserved tail at 0x95b400000; 0x118000000 = 4.375 GiB ends at 0x958000000
+# The macOS kernel links at a physical offset of 0x4000 inside a 2 MiB block, so DarwinBoot's
+# aligned window starts at 0x840004000.  A 0x118000000 window would end at 0x958004000, 16 KiB
+# past our UEFI conventional-memory range (0x840000000..0x957ffffff) and fail with Out of
+# Resources.  owned_memory_size must be 2 MiB aligned; 0x116000000 (4.34375 GiB) leaves 32 MiB
+# of headroom below that end instead of overflowing by 16 KiB.
+owned_memory_size = "0x116000000"
 unique_chip_id = "required"
 
 [adt.defaults.u32]

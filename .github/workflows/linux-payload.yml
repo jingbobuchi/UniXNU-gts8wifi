@@ -73,6 +73,15 @@ jobs:
             git apply "$patch"
           done
 
+      - name: Apply the DarwinBoot diagnostics
+        working-directory: UniXNU
+        run: |
+          set -euo pipefail
+          for patch in ../device/patches/darwinboot/*.patch; do
+            echo "applying $(basename "$patch")"
+            git -C drivers/DarwinBoot apply "$(realpath "$patch")"
+          done
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"

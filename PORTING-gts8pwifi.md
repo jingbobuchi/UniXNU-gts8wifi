@@ -226,7 +226,10 @@ GitHub `jingbobuchi/x800-root-build` run 51782047007. vbmeta = `work/magisk/vbme
 `840000000-97fffffff` (reserved tail from `95b400000`: `95b400000-977ffffff` plus small holes).
 
 Largest clean high run for DarwinBoot: `0x840000000 .. 0x95b3fffff` = `0x11b400000` (4.43 GiB).
-`board.toml [payload.adt] owned_memory_size = 0x118000000` (4.375 GiB, ends `0x958000000`).
+`board.toml [payload.adt] owned_memory_size = 0x116000000` (4.34375 GiB, window starts at
+`0x840004000` and ends at `0x956004000`). The earlier `0x118000000` failed with DarwinBoot
+`Out of Resources` because candidate start `0x840004000` plus that size ends 16 KiB past the
+`0x958000000` end of the RAM Partition.
 
 Reserved-memory nodes (46 non-zero): see `outputs/x800-root-dumps/reserved-memory.txt`.
 Notable: `splash_region 0xb8000000+0x2b00000` (not no-map), `mpss 0x8bc00000+0x13200000`,
@@ -280,7 +283,8 @@ header v4, 1,044,480 B). Artifacts (encrypted with ARTIFACT_KEY): `SILICIUM_UEFI
 - `firmware/Platforms/Samsung/gts8pwifiPkg/Library/MemoryMapLib/MemoryMapLib.c`: rewritten from the `[MemoryMap]`
   table embedded in the stock X800 `uefi.elf` (X800ZCU2BVK5): 27 DDR entries + HYP + RAM Partition + 14 register
   regions. Only two edits: UEFI FD 0xA7000000+0x300000 / UEFI FD Reserved 0xA7300000+0x300000 (3 MiB FD window,
-  same 0xA7000000..0xA7600000 span as stock) and RAM Partition 0x840000000+0x118000000 (4.375 GiB owned window).
+  same 0xA7000000..0xA7600000 span as stock) and RAM Partition 0x840000000+0x118000000 (4.375 GiB UEFI run;
+  `owned_memory_size` is 0x116000000, 4.34375 GiB from the 0x840004000 aligned candidate start).
 - `drivers/ShengUfs/NativeUfs.cpp`: `native_ufs_root_partition()` reads boot arg `native-ufs-partition` (default
   `userdata`); `RootLayout.h` matches that GPT name; `package/SourceStorage.cpp` and `package/Gts8WifiFile.c` use it
   too. `board.toml` macOS `kernel_args` carries `native-ufs-partition=unixnu`.

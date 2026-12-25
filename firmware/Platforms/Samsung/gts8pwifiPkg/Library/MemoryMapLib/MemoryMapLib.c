@@ -13,7 +13,7 @@
 //   - "RAM Partition": the high DRAM run the X800 reports as System RAM
 //     (0x840000000..0x95b3fffff before the reserved tail at 0x95b400000, live /proc/iomem).
 //     DarwinBoot takes its owned window (board.toml [payload.adt] owned_memory_size =
-//     0x118000000 = 4.375 GiB, 0x840000000..0x958000000) from this conventional region.
+//     0x116000000 = 4.34375 GiB, 0x840004000..0x956004000) from this conventional region.
 STATIC
 EFI_MEMORY_REGION_DESCRIPTOR
 gMemoryDescriptor[] = {
