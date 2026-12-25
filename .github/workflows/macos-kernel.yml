@@ -118,6 +118,14 @@ jobs:
           find out/gts8pwifi -path '*/logs/*.log' -exec cp {} "$RUNNER_TEMP/out/logs/" \; 2>/dev/null || true
           U=$(find out/gts8pwifi -name 'mach.development.bcm2837.unstripped.noctf' | head -1)
           [ -n "$U" ] && cp "$U" "$RUNNER_TEMP/out/" || true
+          # The signed root-policy bundle (VROOTB01) the payload step hands to the kernel; built by
+          # build-sheng-source-storage.py from scripts/policies/macos-27.3-26C5035r.
+          P=$(find out/gts8pwifi -path '*/build/sheng-source-storage/root-policies.bin' | head -1)
+          if [ -n "$P" ]; then
+            cp "$P" "$RUNNER_TEMP/out/root-policies.bin"
+            shasum -a 256 "$RUNNER_TEMP/out/root-policies.bin"
+            ls -la "$RUNNER_TEMP/out/root-policies.bin"
+          fi
 
       # The kernel collection holds Apple's kexts and this repository is public: the artifact is encrypted with the
       # ARTIFACT_KEY secret (also kept on the build host) and only the build host decrypts it. Logs stay plain.
