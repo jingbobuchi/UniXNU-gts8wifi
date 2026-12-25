@@ -12,16 +12,16 @@
     model = "Samsung Galaxy Tab S8+ Wi-Fi (SM-X800)";
     compatible = "samsung,gts8pwifi", "qcom,sm8450";
 
-    // Memory banks as filled into /memory by ABL on the X800 (live FDT, 2026-12-25).
+    // Nominal handoff range, as on the X700 port (and gts8wifi/sheng): scripts/unixnu/devicetree.py takes
+    // exactly one /memory node with ONE contiguous reg range, and [payload] dram_size must equal it.
+    // The X800's real ABL map (live FDT, 2026-12-25) is five banks:
+    //   <0 0x80000000 0 0x6a000000>, <0 0xf1400000 0 0xec00000>, <0x8 0 0 0x3ab00000>,
+    //   <0x8 0x40000000 1 0x40000000>, <0x8 0x3b100000 0 0x1e00000>
     // DarwinBoot owns the contiguous window selected by [payload.adt] owned_memory_size
-    // from the UEFI memory map; the high bank 0x840000000 is where that window lives.
+    // (0x118000000 = 4.375 GiB at 0x840000000) from the UEFI memory map, not from this node.
     memory@80000000 {
         device_type = "memory";
-        reg = <0 0x80000000 0 0x6a000000>,
-              <0 0xf1400000 0 0xec00000>,
-              <0x8 0 0 0x3ab00000>,
-              <0x8 0x40000000 1 0x40000000>,
-              <0x8 0x3b100000 0 0x1e00000>;
+        reg = <0 0x80000000 0 0x80000000>;
     };
 
     reserved-memory {

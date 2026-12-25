@@ -105,7 +105,7 @@ static bool findRootLayout (RootLayout *layout, const char **why)
     *why = "GPT entries CRC";
     return false;
   }
-  static const char wanted[] = "userdata";
+  const char *wanted = native_ufs_root_partition ();
   bool found = false;
   for (uint32_t index = 0; index < count; index++) {
     const uint8_t *entry = gScratch + index * 128;
@@ -123,15 +123,21 @@ static bool findRootLayout (RootLayout *layout, const char **why)
       }
     }
     bool match = true;
-    for (unsigned c = 0; c < sizeof (wanted); c++) {
-      if (entry[56 + 2 * c] != static_cast<uint8_t> (wanted[c]) || entry[57 + 2 * c] != 0) {
+    for (unsigned c = 0; ; c++) {
+      if (c >= 36) {
         match = false;
         break;
       }
+      const uint8_t w = static_cast<uint8_t> (wanted[c]);
+      if (entry[56 + 2 * c] != w || entry[57 + 2 * c] != 0) {
+        match = false;
+        break;
+      }
+      if (!w) break;
     }
     if (match) {
       if (found) {
-        *why = "duplicate userdata partition";
+        *why = "duplicate root partition";
         return false;
       }
       layout->userdataFirst = le64 (entry + 32);
@@ -140,7 +146,7 @@ static bool findRootLayout (RootLayout *layout, const char **why)
     }
   }
   if (!found || layout->userdataLast < layout->userdataFirst) {
-    *why = "no userdata partition";
+    *why = "no root partition";
     return false;
   }
   gRootDiagnostic.first = layout->userdataFirst;

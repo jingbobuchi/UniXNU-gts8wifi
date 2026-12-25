@@ -19,12 +19,14 @@
  * (offset in bytes from the table's start). */
 extern int native_ufs_part_find(const char *name, uint32_t *lun, uint64_t *first, uint64_t *blocks) __attribute__((weak_import));
 extern int native_ufs_part_read(uint32_t lun, uint64_t lba, uint32_t blocks, void *dst) __attribute__((weak_import));
+extern const char *native_ufs_root_partition(void) __attribute__((weak_import));
 #define GTS8_RAW_FW_BLOCKS_FROM_END 131072ULL
 struct gts8_raw_fw_entry { char name[32]; uint64_t offset, size; };
 static int gts8_wifi_raw_read(const char *name, uint8_t **data, size_t *size)
 {
     uint32_t lun = 0; uint64_t first = 0, blocks = 0;
-    if (!native_ufs_part_find || !native_ufs_part_read || !native_ufs_part_find("userdata", &lun, &first, &blocks) ||
+    const char *part = &native_ufs_root_partition && native_ufs_root_partition() ? native_ufs_root_partition() : "userdata";
+    if (!native_ufs_part_find || !native_ufs_part_read || !native_ufs_part_find(part, &lun, &first, &blocks) ||
         blocks <= GTS8_RAW_FW_BLOCKS_FROM_END) return ENOENT;
     const uint64_t base = first + blocks - GTS8_RAW_FW_BLOCKS_FROM_END;
     uint8_t *head = IOMallocData(4096);

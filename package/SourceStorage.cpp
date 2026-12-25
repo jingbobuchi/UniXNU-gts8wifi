@@ -77,6 +77,13 @@ static void boot_log_check(void *, wait_result_t)
 // with one read each. It runs before the boot goes on, prints one line per test into the message buffer, reads the UniPro link
 // attributes, waits for two log rounds to put it on UFS and then restarts into fastboot. Nothing is written.
 extern "C" int native_ufs_part_find(const char *, uint32_t *, uint64_t *, uint64_t *) __attribute__((weak_import));
+extern "C" const char *native_ufs_root_partition(void) __attribute__((weak_import));
+
+// The partition holding the root image: "userdata" unless the boot arguments name a dual-boot tail partition.
+static const char *root_partition_name(void)
+{
+    return &native_ufs_root_partition && native_ufs_root_partition() ? native_ufs_root_partition() : "userdata";
+}
 extern "C" int native_ufs_part_read(uint32_t, uint64_t, uint32_t, void *) __attribute__((weak_import));
 extern "C" int native_ufs_dme_get(uint32_t, uint32_t, uint32_t *) __attribute__((weak_import));
 extern "C" int boot_reset_probe(char *, unsigned) __attribute__((weak_import));
@@ -163,7 +170,7 @@ void ufsBench(void)
   __asm__ volatile("mrs %0, cntfrq_el0" : "=r"(benchFreq));
   if (!benchFreq) benchFreq = 19200000;
   uint32_t lun = 0; uint64_t part = 0, partBlocks = 0;
-  if (!native_ufs_part_find("userdata", &lun, &part, &partBlocks)) { printf("ufsbench: no userdata\n"); return; }
+  if (!native_ufs_part_find(root_partition_name(), &lun, &part, &partBlocks)) { printf("ufsbench: no root partition\n"); return; }
   uint8_t *probe = static_cast<uint8_t *>(IOMallocAligned(4096, 4096));
   if (!probe) return;
   if (&native_ufs_dme_get) {
@@ -285,7 +292,7 @@ static void data_store_line(void)
     const uint64_t first = &native_data_persist_first_lba ? native_data_persist_first_lba : 0;
     uint32_t lun = 0;
     uint64_t udFirst = 0, udBlocks = 0;
-    if (!&native_ufs_part_find || !native_ufs_part_find("userdata", &lun, &udFirst, &udBlocks) || first < udFirst) udFirst = 0;
+    if (!&native_ufs_part_find || !native_ufs_part_find(root_partition_name(), &lun, &udFirst, &udBlocks) || first < udFirst) udFirst = 0;
     printf("SourceStorage: Data store st=%u %s hdr=%u ud+%llu n=%llu pages=%llu present=%llu wr=%llu cm=%llu er=%llu wb=%u fl=%llu "
            "vol=%u/%lluMiB\n",
            st, st < sizeof(names) / sizeof(names[0]) ? names[st] : "?", &native_data_persist_header ? native_data_persist_header : 9,

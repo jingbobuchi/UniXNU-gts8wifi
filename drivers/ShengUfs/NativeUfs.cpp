@@ -1478,6 +1478,20 @@ static bool hostBringUp (const char **why)
 }
 }
 
+// The GPT partition that carries the UniXNU root image: "userdata" on a single-system layout, or the
+// dedicated tail partition of a dual-boot split (boot argument native-ufs-partition=unixnu). Read once.
+extern "C" const char *native_ufs_root_partition (void)
+{
+  static char name[37];
+  static bool loaded = false;
+  if (!loaded) {
+    loaded = true;
+    if (!PE_parse_boot_argn ("native-ufs-partition", name, sizeof (name)) || !name[0])
+      strlcpy (name, "userdata", sizeof (name));
+  }
+  return name;
+}
+
 namespace {
 static uint32_t be32w (const uint8_t *at)
 {
