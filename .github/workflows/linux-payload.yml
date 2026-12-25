@@ -1,0 +1,231 @@
+name: Linux payload
+
+# Assembles the macOS 27.3 boot payload for gts8pwifi on a Linux runner from the artifacts of the other workflows:
+#   - macos-kernel.yml  : kernel.macho + root-policies.bin (VROOTB01)
+#   - macos-roots.yml   : data.dbr (Data seed, seed=true)
+#   - macos-runtime.yml : runtime-addon.bin + runtime-hashes.json (GPU addon, apfs_boot_util, bluetoothd)
+# It builds the owner trust bundle (original IPSW trust caches + runtime CDHashes), runs `unixnu build payload`
+# (kernel + ADT + root policies + trust cache + Data seed + GPU addon) and packs the boot image with the payload
+# as ramdisk (`unixnu bootimg`). Everything is encrypted with ARTIFACT_KEY before upload.
+
+on:
+  workflow_dispatch:
+    inputs:
+      unixnu_ref:
+        description: UniXNU commit (the base of patches/unixnu-gts8)
+        default: "4765758"
+      kernel_run:
+        description: Run id of the successful macos-kernel.yml run
+        required: true
+      roots_run:
+        description: Run id of the successful macos-roots.yml run with seed=true
+        required: true
+      runtime_run:
+        description: Run id of the successful macos-runtime.yml run
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: linux-payload-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  payload:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      UNIXNU_DEVICE: ${{ github.workspace }}/device
+      UNIXNU_UEFI: ${{ github.workspace }}/uefi-sheng
+    steps:
+      - name: Check out the device repository
+        uses: actions/checkout@v4
+        with:
+          path: device
+          persist-credentials: false
+
+      - name: Check out UniXNU
+        run: |
+          set -euo pipefail
+          git clone -q --filter=blob:none https://github.com/UniXNU/UniXNU.git UniXNU
+          git -C UniXNU checkout -q "${{ inputs.unixnu_ref }}"
+          git -C UniXNU submodule update --init --recursive --depth 1 --jobs 8
+          git -C UniXNU log --oneline -1
+
+      - name: Check out the firmware repository (uefi-sheng)
+        run: |
+          set -euo pipefail
+          git clone -q --depth 1 https://github.com/UniXNU/uefi-sheng.git uefi-sheng
+          git -C uefi-sheng log --oneline -1
+
+      - name: Apply the device's UniXNU changes
+        working-directory: UniXNU
+        run: |
+          set -euo pipefail
+          for patch in ../device/patches/unixnu-gts8/*.patch; do
+            echo "applying $(basename "$patch")"
+            git apply "$patch"
+          done
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install host tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential uuid-dev python3-dev libssl-dev zlib1g-dev libbsd-dev \
+            clang lld llvm mtools device-tree-compiler unifdef cmake ninja-build \
+            nasm bzip2 cpio xz-utils gettext zstd lz4
+          which clang ld.lld lld-link llvm-lib llvm-rc llvm-nm llvm-objcopy llvm-size llvm-readelf dtc mformat mcopy
+          df -h "$GITHUB_WORKSPACE"
+
+      - name: Install the device firmware overlay
+        run: |
+          set -euo pipefail
+          mkdir -p uefi-sheng/Platforms/Samsung
+          cp -R device/firmware/Platforms/Samsung/gts8pwifiPkg uefi-sheng/Platforms/Samsung/gts8pwifiPkg
+          install -m 0644 device/firmware/Resources/Configs/gts8pwifi.toml uefi-sheng/Resources/Configs/gts8pwifi.toml
+
+      - name: Resolve the configuration and build the package (edk2 BaseTools -> TianoCompress)
+        working-directory: UniXNU
+        run: |
+          set -euo pipefail
+          ./unixnu defconfig gts8pwifi_macos_defconfig -D ../device --os macos-27
+          ./unixnu fetch sm8450 -D ../device --os macos-27
+          ./unixnu build package -D ../device --os macos-27
+          ./unixnu status --json -D ../device --os macos-27 > "$RUNNER_TEMP/status.json"
+
+      - name: Download the kernel artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: gts8pwifi-macos-kernel
+          run-id: ${{ inputs.kernel_run }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/kernel-enc
+
+      - name: Download the roots artifact (Data seed)
+        uses: actions/download-artifact@v4
+        with:
+          name: gts8pwifi-macos-roots
+          run-id: ${{ inputs.roots_run }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/roots-enc
+
+      - name: Download the runtime artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: gts8pwifi-macos-runtime
+          run-id: ${{ inputs.runtime_run }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/runtime-enc
+
+      - name: Decrypt the artifacts
+        env:
+          ARTIFACT_KEY: ${{ secrets.ARTIFACT_KEY }}
+        run: |
+          set -euo pipefail
+          [ -n "${ARTIFACT_KEY:-}" ] || { echo "::error::ARTIFACT_KEY secret is not set"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/kernel" "$RUNNER_TEMP/seed" "$RUNNER_TEMP/runtime"
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:ARTIFACT_KEY \
+            -in "$RUNNER_TEMP/kernel-enc/kernel.tgz.enc" | tar -xzf - -C "$RUNNER_TEMP/kernel"
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:ARTIFACT_KEY \
+            -in "$RUNNER_TEMP/roots-enc/data-seed.tgz.enc" | tar -xzf - -C "$RUNNER_TEMP/seed"
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:ARTIFACT_KEY \
+            -in "$RUNNER_TEMP/runtime-enc/runtime.tgz.enc" | tar -xzf - -C "$RUNNER_TEMP/runtime"
+          ls -la "$RUNNER_TEMP/kernel" "$RUNNER_TEMP/seed" "$RUNNER_TEMP/runtime"
+          (cd "$RUNNER_TEMP/seed" && sha256sum -c data.dbr.sha256)
+
+      - name: Build the owner trust bundle
+        working-directory: UniXNU
+        run: |
+          set -euo pipefail
+          ./unixnu ipsw fetch StaticTrustCache Cryptex1,SystemTrustCache Cryptex1,AppTrustCache -D ../device --os macos-27
+          ls -la out/ipsw/26C5035r/
+          STATIC=$(ls out/ipsw/26C5035r/*.trustcache | grep -v '22145\|22106' | head -1)
+          SYSTEM=$(ls out/ipsw/26C5035r/*22145* | head -1)
+          APP=$(ls out/ipsw/26C5035r/*22106* | head -1)
+          echo "static=$STATIC system=$SYSTEM app=$APP"
+          python3 scripts/bundle-ipsw-trust.py "$RUNNER_TEMP/apple-trust.bundle" "$STATIC" "$SYSTEM" "$APP"
+          HASHES=$(python3 -c "import json,sys; print(' '.join(json.load(open(sys.argv[1]))))" "$RUNNER_TEMP/runtime/runtime-hashes.json")
+          echo "runtime cdhashes: $HASHES"
+          python3 scripts/trust-append-module.py "$RUNNER_TEMP/apple-trust.bundle" "$RUNNER_TEMP/owner-trust.bundle" $HASHES
+          ls -la "$RUNNER_TEMP/apple-trust.bundle" "$RUNNER_TEMP/owner-trust.bundle"
+
+      - name: Build the payload and the boot image
+        working-directory: UniXNU
+        env:
+          UNIXNU_UNIQUE_CHIP_ID: ${{ secrets.UNIXNU_UNIQUE_CHIP_ID }}
+        run: |
+          set -euo pipefail
+          [ -n "${UNIXNU_UNIQUE_CHIP_ID:-}" ] || { echo "::error::UNIXNU_UNIQUE_CHIP_ID secret is not set"; exit 1; }
+          OUT=$(python3 - "$RUNNER_TEMP/status.json" <<'PY'
+          import json, sys
+          text = open(sys.argv[1]).read()
+          print(json.loads(text[text.index('{'):])['output'])
+          PY
+          )
+          echo "OUT=$OUT"
+          mkdir -p "$OUT/tree/build/sheng-source-storage"
+          cp "$RUNNER_TEMP/kernel/root-policies.bin" "$OUT/tree/build/sheng-source-storage/root-policies.bin"
+          ./unixnu build payload -D ../device --os macos-27 \
+            --kernel "$RUNNER_TEMP/kernel/kernel.macho" \
+            --owner-trust-cache "$RUNNER_TEMP/owner-trust.bundle" \
+            --gpu-addon "$RUNNER_TEMP/runtime/runtime-addon.bin" \
+            --data-ramdisk "$RUNNER_TEMP/seed/data.dbr"
+          ./unixnu bootimg -D ../device --os macos-27 --uefi ../uefi-sheng
+          ls -la "$OUT/payload" "$OUT/boot"
+          cat "$OUT/payload/payload.json"
+          cat "$OUT/boot/boot.json"
+
+      - name: Collect the boot image and logs
+        if: always()
+        run: |
+          set -uo pipefail
+          mkdir -p "$RUNNER_TEMP/out/logs"
+          OUT=$(python3 - "$RUNNER_TEMP/status.json" <<'PY' 2>/dev/null || true
+          import json, sys
+          text = open(sys.argv[1]).read()
+          print(json.loads(text[text.index('{'):])['output'])
+          PY
+          )
+          if [ -n "${OUT:-}" ] && [ -d "$OUT" ]; then
+            find "$OUT/logs" -maxdepth 1 -type f -exec cp {} "$RUNNER_TEMP/out/logs/" \; 2>/dev/null || true
+            for f in boot/boot.img boot/boot.json payload/payload.json payload/payload.img; do
+              [ -f "$OUT/$f" ] && cp "$OUT/$f" "$RUNNER_TEMP/out/$(basename "$f")" || true
+            done
+          fi
+          ls -la "$RUNNER_TEMP/out" "$RUNNER_TEMP/out/logs" || true
+          for f in "$RUNNER_TEMP/out/logs/payload-patch.log" "$RUNNER_TEMP/out/logs/payload-seal.log" "$RUNNER_TEMP/out/logs/device-tree.log"; do
+            if [ -f "$f" ]; then echo "===== $(basename "$f") (tail) ====="; tail -40 "$f"; fi
+          done
+
+      - name: Encrypt the boot image and payload report
+        if: always()
+        env:
+          ARTIFACT_KEY: ${{ secrets.ARTIFACT_KEY }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/upload"
+          cp -R "$RUNNER_TEMP/out/logs" "$RUNNER_TEMP/upload/" 2>/dev/null || true
+          [ -n "${ARTIFACT_KEY:-}" ] || { echo "::error::ARTIFACT_KEY secret is not set"; exit 1; }
+          tar -C "$RUNNER_TEMP/out" --exclude logs -czf - . \
+            | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:ARTIFACT_KEY -out "$RUNNER_TEMP/upload/payload-boot.tgz.enc"
+          ls -la "$RUNNER_TEMP/upload"
+
+      - name: Upload the encrypted boot image and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gts8pwifi-linux-payload
+          path: ${{ runner.temp }}/upload/
+          retention-days: 3
+          if-no-files-found: warn
