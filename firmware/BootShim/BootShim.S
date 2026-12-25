@@ -22,8 +22,67 @@ _StackSize:
 #endif
 
 _Start:
-  mov   x11, x1          /* Save _Payload (source FD base) */
-  mov   x4, x1
+  mov   x20, x0          /* keep ABL's DTB pointer for the UEFI entry (x0) */
+  mov   x19, x1          /* Save _Payload (source FD base) */
+
+  /* Clean and invalidate every data cache level by set/way before touching
+     memory.  ABL leaves dirty lines behind; when the FD is copied with the
+     caches off, those stale lines get written back over the fresh copy by
+     the dc cvac loop below or by SEC's first SecCleanInvalidateDataCacheAll.
+     On gts8pwifi FD offsets 0x364E2..0x459F6 (the LZMA stream) came back as
+     ABL leftovers (zeros + 0xA703C540) right after the copy. */
+  dmb   sy
+  mrs   x0, clidr_el1
+  and   x3, x0, #0x7000000
+  lsr   x3, x3, #23
+  cbz   x3, _CiDone
+  mrs   x1, id_aa64mmfr2_el1
+  ubfx  x8, x1, #20, #4
+  mov   x10, #0
+_CiLevel:
+  add   x2, x10, x10, lsr #1
+  lsr   x1, x0, x2
+  and   x1, x1, #7
+  cmp   x1, #2
+  b.lt  _CiNext
+  msr   csselr_el1, x10
+  isb
+  mrs   x1, ccsidr_el1
+  and   x2, x1, #7
+  add   x2, x2, #4
+  cbz   x8, _CiNoCcidx
+  ubfx  x4, x1, #3, #21
+  ubfx  x7, x1, #32, #24
+  b     _CiGeometry
+_CiNoCcidx:
+  ubfx  x4, x1, #3, #10
+  ubfx  x7, x1, #13, #15
+_CiGeometry:
+  clz   w5, w4
+_CiWay:
+  mov   x9, x4
+_CiSet:
+  lsl   x6, x9, x5
+  orr   x12, x10, x6
+  lsl   x6, x7, x2
+  orr   x12, x12, x6
+  dc    cisw, x12
+  subs  x9, x9, #1
+  b.ge  _CiSet
+  subs  x7, x7, #1
+  b.ge  _CiWay
+_CiNext:
+  add   x10, x10, #2
+  cmp   x3, x10
+  b.gt  _CiLevel
+_CiDone:
+  mov   x12, #0
+  msr   csselr_el1, x12
+  dsb   sy
+  isb
+
+  mov   x11, x19         /* Save _Payload (source FD base) */
+  mov   x4, x19
   ldr   x5, =FD_BASE
   cmp   x4, x5
   beq   _Entry
@@ -96,6 +155,7 @@ _CleanLoop:
   ic    iallu
   dsb   sy
   isb
+  mov   x0, x20          /* restore ABL's DTB pointer (x0) for SEC */
   br    x5
 
 _Dead:

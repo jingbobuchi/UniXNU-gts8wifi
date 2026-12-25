@@ -42,6 +42,14 @@ INJECT = """  {
     DEBUG ((DEBUG_ERROR, "LZMA: src=%p size=%u dst=%p scr=%p\\n", Source, (UINT32)SourceSize, Destination, Scratch));
     DEBUG ((DEBUG_ERROR, "LZMA: shimsrc=%08x%08x\\n", (UINT32)(LzmaDebugMbx[3] >> 32), (UINT32)LzmaDebugMbx[3]));
     DEBUG ((DEBUG_ERROR, "LZMA: mbx %08x%08x %08x%08x\\n", (UINT32)(LzmaDebugMbx[1] >> 32), (UINT32)LzmaDebugMbx[1], (UINT32)(LzmaDebugMbx[2] >> 32), (UINT32)LzmaDebugMbx[2]));
+    {
+      CONST UINT8 *LzmaDebugSrc2 = (CONST UINT8 *)LzmaDebugMbx[3];
+      UINT32       LzmaDebugSum2 = 0;
+      for (LzmaDebugIdx = 0; LzmaDebugIdx < SourceSize; LzmaDebugIdx++) {
+        LzmaDebugSum2 = (LzmaDebugSum2 * 33) + LzmaDebugSrc2[LzmaDebugIdx];
+      }
+      DEBUG ((DEBUG_ERROR, "LZMA: srcsum=%08x\\n", LzmaDebugSum2));
+    }
     LzmaDebugBs = SourceSize / 32;
     for (LzmaDebugB = 0; LzmaDebugB < 32; LzmaDebugB++) {
       UINTN LzmaDebugStart = LzmaDebugB * LzmaDebugBs;
