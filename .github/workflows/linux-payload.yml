@@ -106,6 +106,7 @@ jobs:
           ./unixnu defconfig gts8pwifi_macos_defconfig -D ../device --os macos-27
           ./unixnu fetch sm8450 -D ../device --os macos-27
           # Temporary bring-up diagnostics: on-screen LZMA decode results (res/status/sizes/checksum/pointers).
+          ./unixnu fetch edk2 -D ../device --os macos-27
           FEED=$(ls -d out/feeds/mu_basecore-* | head -1)
           python3 ../device/ci/patch-lzma-debug.py "$FEED"
           ./unixnu build package -D ../device --os macos-27
