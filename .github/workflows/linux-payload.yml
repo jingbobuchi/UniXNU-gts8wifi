@@ -95,14 +95,16 @@ jobs:
           cp -R device/firmware/Platforms/Samsung/gts8pwifiPkg uefi-sheng/Platforms/Samsung/gts8pwifiPkg
           install -m 0644 device/firmware/Resources/Configs/gts8pwifi.toml uefi-sheng/Resources/Configs/gts8pwifi.toml
 
-      - name: Resolve the configuration and build the package (edk2 BaseTools -> TianoCompress)
+      - name: Resolve the configuration, build the UniXNU package and the UEFI firmware (FD)
         working-directory: UniXNU
         run: |
           set -euo pipefail
           ./unixnu defconfig gts8pwifi_macos_defconfig -D ../device --os macos-27
           ./unixnu fetch sm8450 -D ../device --os macos-27
           ./unixnu build package -D ../device --os macos-27
+          ./unixnu build firmware -D ../device --os macos-27 --uefi ../uefi-sheng
           ./unixnu status --json -D ../device --os macos-27 > "$RUNNER_TEMP/status.json"
+          ls -la ../uefi-sheng/Build/gts8pwifiPkg/*/FV/SILICIUM_UEFI.fd
 
       - name: Download the kernel artifact
         uses: actions/download-artifact@v4
@@ -148,11 +150,16 @@ jobs:
         working-directory: UniXNU
         run: |
           set -euo pipefail
-          ./unixnu ipsw fetch StaticTrustCache Cryptex1,SystemTrustCache Cryptex1,AppTrustCache -D ../device --os macos-27
-          ls -la out/ipsw/26C5035r/
-          STATIC=$(ls out/ipsw/26C5035r/*.trustcache | grep -v '22145\|22106' | head -1)
-          SYSTEM=$(ls out/ipsw/26C5035r/*22145* | head -1)
-          APP=$(ls out/ipsw/26C5035r/*22106* | head -1)
+          # StaticTrustCache -> 141-22233-021.dmg.aea.trustcache, Cryptex1,SystemTrustCache -> 141-22145-021.dmg.aea.trustcache,
+          # Cryptex1,AppTrustCache -> 141-22106-021.dmg.trustcache in 27.3 (26C5035r). unixnu ipsw fetch prints the extracted path
+          # for each component in argument order (its == log lines are filtered out).
+          ./unixnu ipsw fetch StaticTrustCache Cryptex1,SystemTrustCache Cryptex1,AppTrustCache -D ../device --os macos-27 \
+            | grep -v '^== ' > "$RUNNER_TEMP/trust-paths.txt"
+          cat "$RUNNER_TEMP/trust-paths.txt"
+          mapfile -t TRUST < "$RUNNER_TEMP/trust-paths.txt"
+          [ ${#TRUST[@]} -eq 3 ] || { echo "::error::expected 3 trust cache paths, got ${#TRUST[@]}"; exit 1; }
+          STATIC=${TRUST[0]} SYSTEM=${TRUST[1]} APP=${TRUST[2]}
+          ls -la "$STATIC" "$SYSTEM" "$APP"
           echo "static=$STATIC system=$SYSTEM app=$APP"
           python3 scripts/bundle-ipsw-trust.py "$RUNNER_TEMP/apple-trust.bundle" "$STATIC" "$SYSTEM" "$APP"
           HASHES=$(python3 -c "import json,sys; print(' '.join(json.load(open(sys.argv[1]))))" "$RUNNER_TEMP/runtime/runtime-hashes.json")
@@ -181,7 +188,8 @@ jobs:
             --owner-trust-cache "$RUNNER_TEMP/owner-trust.bundle" \
             --gpu-addon "$RUNNER_TEMP/runtime/runtime-addon.bin" \
             --data-ramdisk "$RUNNER_TEMP/seed/data.dbr"
-          ./unixnu bootimg -D ../device --os macos-27 --uefi ../uefi-sheng
+          # bootimg takes a compiled dtb: payload.build just compiled it to $OUT/device-tree/hardware.dtb.
+          ./unixnu bootimg -D ../device --os macos-27 --uefi ../uefi-sheng --dtb "$OUT/device-tree/hardware.dtb"
           ls -la "$OUT/payload" "$OUT/boot"
           cat "$OUT/payload/payload.json"
           cat "$OUT/boot/boot.json"
