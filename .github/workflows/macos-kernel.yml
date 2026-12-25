@@ -1,6 +1,6 @@
 name: macOS kernel
 
-# Builds the gts8wifi (Galaxy Tab S8 SM-X700) arm64e kernel for macOS 27.3 (26C5035r) on a GitHub macOS runner:
+# Builds the gts8pwifi (Galaxy Tab S8+ SM-X800) arm64e kernel for macOS 27.3 (26C5035r) on a GitHub macOS runner:
 # xnu-12377 needs Apple clang. Only the kernel collection is built here. The payload and boot image are made on the
 # Linux host from the downloaded kernel (unixnu payload --kernel), so the GPU firmware, the owner keys and the device
 # identity never leave that host. The kernel artifact holds Apple's prelinked kexts: private, kept for three days.
@@ -86,7 +86,7 @@ jobs:
         working-directory: UniXNU
         run: |
           set -euo pipefail
-          ./unixnu defconfig gts8wifi_macos_defconfig -D ../device --os macos-27
+          ./unixnu defconfig gts8pwifi_macos_defconfig -D ../device --os macos-27
           ./unixnu fetch -D ../device --os macos-27
           ./unixnu status --json -D ../device --os macos-27 > "$RUNNER_TEMP/status.json"
           python3 - "$RUNNER_TEMP/status.json" <<'PY'
@@ -108,16 +108,24 @@ jobs:
         run: |
           set -uo pipefail
           mkdir -p "$RUNNER_TEMP/out/logs"
-          K=$(find out/gts8wifi -path '*/kernel/kernel.macho' | head -1)
+          K=$(find out/gts8pwifi -path '*/kernel/kernel.macho' | head -1)
           if [ -n "$K" ]; then
             cp "$K" "$RUNNER_TEMP/out/kernel.macho"
             cp "$(dirname "$K")"/*.json "$RUNNER_TEMP/out/" 2>/dev/null || true
             shasum -a 256 "$RUNNER_TEMP/out/kernel.macho"
             ls -la "$RUNNER_TEMP/out/kernel.macho"
           fi
-          find out/gts8wifi -path '*/logs/*.log' -exec cp {} "$RUNNER_TEMP/out/logs/" \; 2>/dev/null || true
-          U=$(find out/gts8wifi -name 'mach.development.bcm2837.unstripped.noctf' | head -1)
+          find out/gts8pwifi -path '*/logs/*.log' -exec cp {} "$RUNNER_TEMP/out/logs/" \; 2>/dev/null || true
+          U=$(find out/gts8pwifi -name 'mach.development.bcm2837.unstripped.noctf' | head -1)
           [ -n "$U" ] && cp "$U" "$RUNNER_TEMP/out/" || true
+          # The signed root-policy bundle (VROOTB01) the payload step hands to the kernel; built by
+          # build-sheng-source-storage.py from scripts/policies/macos-27.3-26C5035r.
+          P=$(find out/gts8pwifi -path '*/build/sheng-source-storage/root-policies.bin' | head -1)
+          if [ -n "$P" ]; then
+            cp "$P" "$RUNNER_TEMP/out/root-policies.bin"
+            shasum -a 256 "$RUNNER_TEMP/out/root-policies.bin"
+            ls -la "$RUNNER_TEMP/out/root-policies.bin"
+          fi
 
       # The kernel collection holds Apple's kexts and this repository is public: the artifact is encrypted with the
       # ARTIFACT_KEY secret (also kept on the build host) and only the build host decrypts it. Logs stay plain.
@@ -138,7 +146,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: gts8wifi-macos-kernel
+          name: gts8pwifi-macos-kernel
           path: ${{ runner.temp }}/upload/
           retention-days: 2
           if-no-files-found: warn

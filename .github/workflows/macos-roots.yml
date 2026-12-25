@@ -50,9 +50,14 @@ permissions:
 env:
   HOMEBREW_NO_AUTO_UPDATE: 1
   HOMEBREW_NO_INSTALL_CLEANUP: 1
-  # The Data volume UUID the macOS kernel is built for (configs/gts8wifi_macos_defconfig).
+  # The Data volume UUID the macOS kernel is built for (configs/gts8pwifi_macos_defconfig).
   DATA_VOLUME_UUID: 0EFFA492-888C-46B3-948D-B32709E450DE
-  DATA_GIB: "84"
+  # Dual-boot partition "unixnu" is 19,260,407 x 4 KiB = 73.473 GiB (outputs/dual-boot/README.md).
+  # Root image (OS 13822 MiB + SystemOS 2782 MiB + App 52 MiB + 1 MiB manifest) = 16,657 MiB = 4,264,192 blocks.
+  # Store window = 1 + 8*G + 262144*G blocks, reserve 1024 MiB = 262,144 blocks, guard 1024 blocks:
+  #   4,264,192 + 1,024 + 262,144 + (1 + 262,152 * 56) = 19,207,873 <= 19,260,407 blocks (52,534 blocks spare).
+  # 57 GiB would need 19,470,033 blocks: does not fit. Keep 56.
+  DATA_GIB: "56"
 
 defaults:
   run:
@@ -99,7 +104,7 @@ jobs:
         working-directory: UniXNU
         run: |
           set -euo pipefail
-          ./unixnu defconfig gts8wifi_macos_defconfig -D ../device --os macos-27
+          ./unixnu defconfig gts8pwifi_macos_defconfig -D ../device --os macos-27
           ./unixnu fetch -D ../device --os macos-27
 
       - name: Export the root windows
@@ -161,7 +166,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: gts8wifi-macos-roots
+          name: gts8pwifi-macos-roots
           path: ${{ runner.temp }}/roots/
           retention-days: 3
           compression-level: 0
