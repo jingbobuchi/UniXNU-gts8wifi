@@ -84,6 +84,10 @@ jobs:
           mkdir -p uefi-sheng/Platforms/Samsung
           cp -R device/firmware/Platforms/Samsung/gts8pwifiPkg uefi-sheng/Platforms/Samsung/gts8pwifiPkg
           install -m 0644 device/firmware/Resources/Configs/gts8pwifi.toml uefi-sheng/Resources/Configs/gts8pwifi.toml
+          # gts8pwifi FD is 0xA7000000+0x300000: move BootShim's UNXNRDK1 mailbox
+          # out of the FD (0xA70FF000) into the following UEFI FD Reserved window.
+          install -m 0644 device/firmware/BootShim/BootShim.S uefi-sheng/BootShim/BootShim.S
+          grep -n "RD_MAILBOX_ADDR" uefi-sheng/BootShim/BootShim.S
 
       - name: Resolve the configuration
         working-directory: UniXNU
