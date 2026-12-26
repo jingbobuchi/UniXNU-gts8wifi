@@ -2,7 +2,7 @@ diff --git a/DarwinBootPkg/Driver/DarwinBoot.c b/DarwinBootPkg/Driver/DarwinBoot
 index 7cd7cb4..0c716a7 100644
 --- a/DarwinBootPkg/Driver/DarwinBoot.c
 +++ b/DarwinBootPkg/Driver/DarwinBoot.c
-@@ -580,11 +580,15 @@ AllocateWindow (KERNEL *Kernel, UINT64 WindowSize, EFI_PHYSICAL_ADDRESS *Address
+@@ -580,11 +580,16 @@ AllocateWindow (KERNEL *Kernel, UINT64 WindowSize, EFI_PHYSICAL_ADDRESS *Address
      UINTN  Row = 1;
      UnicodeSPrint (Line, sizeof (Line), L"NO WINDOW %lx BIG RUN %lx @ %lx", WindowSize, BestBytes, BestStart);
      DiagDraw (Line, 0);
@@ -17,4 +17,5 @@ index 7cd7cb4..0c716a7 100644
 +                Descriptor->PhysicalStart, EFI_PAGES_TO_SIZE (Descriptor->NumberOfPages)));
        }
      }
++    gBS->Stall (5000000);
  

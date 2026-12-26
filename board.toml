@@ -103,14 +103,14 @@ root_match_volume_uuid = "04769D26-2CA0-4825-B443-E2E5F88300F2"
 # SM8450 msm-id 457 (0x1C9), from the vendor DTS qcom,msm-id.
 chip_id = "457"
 # Measured /proc/iomem: the largest contiguous System RAM run is
-# 0x840000000-0x97fffffff (5 GiB) with a reserved tail from 0x96ef68000.
-# 0x12e000000 (4.6875 GiB) stays below that tail.
-# The macOS kernel links at a physical offset of 0x4000 inside a 2 MiB block, so DarwinBoot's
-# aligned window starts at 0x840004000.  A 0x118000000 window would end at 0x958004000, 16 KiB
-# past our UEFI conventional-memory range (0x840000000..0x957ffffff) and fail with Out of
-# Resources.  owned_memory_size must be 2 MiB aligned; 0x116000000 (4.34375 GiB) leaves 32 MiB
-# of headroom below that end instead of overflowing by 16 KiB.
-owned_memory_size = "0x116000000"
+# 0x840000000-0x95b3fffff before the reserved tail at 0x95b400000.
+# UEFI maps 0x840000000 + 0x118000000 (4480 MiB, up to 0x958000000) as conventional RAM.
+# Before AllocateWindow() runs, DXE and DarwinBoot's ReadFile() allocate top-down from
+# 0x958000000 for kernel.macho (~137 MiB), scratch-data.img (~21 MiB), gpuaddon (~13.5 MiB),
+# and boot services (~20-30 MiB) -- ~200 MiB total. Leaving only 32 MiB (0x116000000) still
+# failed AllocateWindow() with Out of Resources. 0x100000000 (4 GiB, 2 MiB aligned) leaves
+# ~384 MiB of top-down headroom below 0x958000000.
+owned_memory_size = "0x100000000"
 unique_chip_id = "required"
 
 [adt.defaults.u32]
