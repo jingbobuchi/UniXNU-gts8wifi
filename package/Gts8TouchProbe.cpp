@@ -195,6 +195,165 @@ void seGeniInitOn(vm_offset_t se) {
   wr(se, CLK_SEL, 0); wr(se, M_CLK_CFG, (2u << 4) | 1); wr(se, SCL_CNT, (5u << 20) | (11u << 10) | 22u);
 }
 void seGeniReinit() { seGeniInitOn(se); }
+
+// ---- STMicroelectronics FTS1BA90A (Galaxy Tab S8+ SM-X800 / gts8pwifi, I2C 0x49, 16-byte events) ----
+constexpr uint8_t kFtsAddr = 0x49;
+uint32_t gFtsMaxX = 1751, gFtsMaxY = 2799;
+
+bool ftsOk(uint32_t st) {
+  return (st & 1u) && !(st & ((1u << 1) | (1u << 2) | (1u << 3) | (1u << 5) | (1u << 23))) && !((st >> 24) & 4u);
+}
+bool ftsWrite(const uint8_t *buf, unsigned len) {
+  for (unsigned r = 0; r < 3; ++r) {
+    uint32_t ws = 0;
+    i2cXfer(kFtsAddr, buf, len, nullptr, 0, &ws);
+    if (ftsOk(ws)) return true;
+    IOSleep(10);
+  }
+  return false;
+}
+bool ftsRead(const uint8_t *cmd, unsigned cmdLen, uint8_t *rx, unsigned rxLen) {
+  for (unsigned r = 0; r < 3; ++r) {
+    uint32_t ws = 0;
+    uint32_t rs = i2cXfer(kFtsAddr, cmd, cmdLen, rx, rxLen, &ws);
+    if (ftsOk(ws) && ftsOk(rs)) return true;
+    IOSleep(10);
+  }
+  return false;
+}
+bool ftsWaitReady() {
+  const uint8_t cmd = 0x60;
+  uint8_t d[16] = {};
+  for (unsigned i = 0; i < 150; ++i) {
+    if (!ftsRead(&cmd, 1, d, 16)) return false;
+    if ((d[0] & 0x3) == 1 && ((d[0] >> 2) & 0xf) == 2 && d[1] == 0x00) return true;
+    IOSleep(20);
+  }
+  return false;
+}
+bool ftsWriteWaitEcho(const uint8_t *cmd, unsigned len) {
+  if (!ftsWrite(cmd, len)) return false;
+  const uint8_t rcmd = 0x60;
+  uint8_t d[16] = {};
+  const unsigned cmp = len < 4 ? len : 4;
+  for (unsigned i = 0; i < 150; ++i) {
+    if (!ftsRead(&rcmd, 1, d, 16)) return false;
+    if (d[0] == 0x43 && d[1] == 0x01 && memcmp(d + 2, cmd, cmp) == 0) return true;
+    IOSleep(20);
+  }
+  return false;
+}
+bool ftsInit() {
+  static const uint8_t resetCmd[6] = {0xFA, 0x20, 0x00, 0x00, 0x24, 0x81};
+  if (!ftsWrite(resetCmd, sizeof(resetCmd))) return false;
+  IOSleep(10);
+  if (!ftsWaitReady()) {
+    printf("gts8-touch: FTS1BA90A wait_for_ready timed out\n");
+    return false;
+  }
+  const uint8_t idCmd = 0x22, panelCmd = 0x23;
+  uint8_t id[5] = {}, panel[11] = {};
+  if (!ftsRead(&idCmd, 1, id, sizeof(id)) || id[2] != 0x39 || id[3] != 0x36) {
+    printf("gts8-touch: FTS1BA90A unexpected id %02x %02x %02x %02x %02x\n", id[0], id[1], id[2], id[3], id[4]);
+    return false;
+  }
+  if (ftsRead(&panelCmd, 1, panel, sizeof(panel))) {
+    uint32_t mx = (uint32_t(panel[0]) << 8) | panel[1];
+    uint32_t my = (uint32_t(panel[2]) << 8) | panel[3];
+    if (mx >= 400 && my >= 400) { gFtsMaxX = mx; gFtsMaxY = my; }
+  }
+  static const uint8_t touchFn[3] = {0x30, 0x61, 0x00};
+  static const uint8_t calCmd[1] = {0x13};
+  static const uint8_t clearCmd[1] = {0x62};
+  static const uint8_t scanCmd[3] = {0xA0, 0x00, 0x01};
+  if (!ftsWrite(touchFn, sizeof(touchFn))) return false;
+  IOSleep(10);
+  ftsWriteWaitEcho(calCmd, sizeof(calCmd));
+  if (!ftsWriteWaitEcho(clearCmd, sizeof(clearCmd))) return false;
+  if (!ftsWriteWaitEcho(scanCmd, sizeof(scanCmd))) return false;
+  printf("gts8-touch: FTS1BA90A ready id=%02x%02x max=%ux%u\n", id[2], id[3], gFtsMaxX + 1, gFtsMaxY + 1);
+  return true;
+}
+void ftsTouchThread(void *, wait_result_t) {
+  thread_set_thread_name(current_thread(), "gts8-fts-touch");
+  uint8_t buf[32 * 16];
+  bool down[kSlots] = {};
+  int sx[kSlots] = {}, sy[kSlots] = {};
+  unsigned consecFail = 0, recoveries = 0;
+  for (;;) {
+    // GPIO46 (ATTN) is active-low when the FIFO holds events.
+    if (rd(tlmm46, 4) & 1u) {
+      IOSleep(4);
+      continue;
+    }
+    const uint8_t cmd1 = 0x60, cmdAll = 0x61;
+    uint32_t ws = 0;
+    uint32_t rs = i2cXfer(kFtsAddr, &cmd1, 1, buf, 16, &ws);
+    if (!ftsOk(ws) || !ftsOk(rs)) {
+      native_touch_fail_step = 20; native_touch_stage_value = rs; native_touch_data0 = ws;
+      if (++consecFail >= 8) {
+        seGeniReinit();
+        ++recoveries;
+        printf("gts8-touch: FTS1BA90A I2C re-init (recovery %u)\n", recoveries);
+        consecFail = 0;
+      }
+      IOSleep(8);
+      continue;
+    }
+    consecFail = 0;
+    native_touch_ready = native_touch_ready + 1;
+    unsigned left = buf[7] & 0x3fu;
+    if (left >= 32) left = 31;
+    if (left > 0) {
+      uint32_t ws2 = 0;
+      uint32_t rs2 = i2cXfer(kFtsAddr, &cmdAll, 1, buf + 16, left * 16, &ws2);
+      if (!ftsOk(ws2) || !ftsOk(rs2)) left = 0;
+    }
+    bool dirty = false;
+    for (unsigned i = 0; i <= left; ++i) {
+      const uint8_t *ev = buf + i * 16;
+      if ((ev[0] | ev[1] | ev[2] | ev[3]) == 0) continue;
+      unsigned eid = ev[0] & 0x3u;
+      if (eid == 0) {
+        unsigned tid = (ev[0] >> 2) & 0xfu;
+        unsigned action = ev[0] >> 6;
+        unsigned ttype = ((ev[6] >> 6) << 2) | (ev[7] >> 6);
+        if (tid >= kSlots) continue;
+        if (ttype != 0 && ttype != 3 && ttype != 5 && ttype != 6) continue;
+        if (action == 1 || action == 2) {
+          unsigned rx = (unsigned(ev[1]) << 4) | (ev[3] >> 4);
+          unsigned ry = (unsigned(ev[2]) << 4) | (ev[3] & 0xfu);
+          if (rx > gFtsMaxX) rx = gFtsMaxX;
+          if (ry > gFtsMaxY) ry = gFtsMaxY;
+          // Measured on SM-X800 (2800x1752 landscape): inverted-x before swap -> fx = ry, fy = max_x - rx.
+          long fx = ry, fy = long(gFtsMaxX) - long(rx);
+          sx[tid] = int(fx * kHidW / long(gFtsMaxY + 1));
+          sy[tid] = int(fy * kHidH / long(gFtsMaxX + 1));
+          down[tid] = true;
+          dirty = true;
+        } else if (action == 3) {
+          if (down[tid]) { down[tid] = false; dirty = true; }
+        }
+      } else if (eid == 1 && (((ev[0] >> 2) & 0xfu) == 1) && ev[1] == 0x01) {
+        for (unsigned k = 0; k < kSlots; ++k) down[k] = false;
+        dirty = true;
+      }
+    }
+    if (dirty) {
+      int ids[kSlots], xs[kSlots], ys[kSlots];
+      unsigned count = 0;
+      for (unsigned k = 0; k < kSlots; ++k) {
+        if (!down[k]) continue;
+        ids[count] = int(k + 1); xs[count] = sx[k]; ys[count] = sy[k];
+        ++count;
+      }
+      publish(count, ids, xs, ys);
+      if (count) { native_touch_data1 = buf[0]; native_touch_data2 = (unsigned(xs[0]) << 16) | unsigned(ys[0]); }
+    }
+    IOSleep(4);
+  }
+}
+
 void touchThread(void *, wait_result_t) {
   thread_set_thread_name(current_thread(), "gts8-touch");
   static const uint8_t reg0[1] = {0x00};
@@ -1430,6 +1589,17 @@ bool touchProbeStart(void) {
         wr(se, DMA_MODE, 1);
         // 400 kHz from 19.2 MHz (i2c-qcom-geni table: div 2, t_high 5, t_low 11, t_cycle 22).
         wr(se, CLK_SEL, 0); wr(se, M_CLK_CFG, (2u << 4) | 1); wr(se, SCL_CNT, (5u << 20) | (11u << 10) | 22u);
+        // Probe SM-X800 STMicro FTS1BA90A (I2C 0x49) first; fall back to X700 NT36523 (I2C 0x01).
+        if (diag == 0 && ftsInit()) {
+          thread_t th;
+          if (kernel_thread_start(ftsTouchThread, nullptr, &th) == KERN_SUCCESS) {
+            thread_deallocate(th);
+            native_touch_fail_step = 0;
+            return true;
+          }
+          native_touch_fail_step = 9;
+          return false;
+        }
         // NT36523 (nt36xxx): point the firmware address 0x01 at the event buffer page (0x2FE00), then read the reset
         // state at 0x60 (0xA0-0xA3 once the firmware runs). Address 0x62 is the hardware/boot address.
         dmaMode = rd(se, DMA_MODE); gsiEv = rd(se, 0xe18); genCfg = rd(se, DMA_GENERAL_CFG);
